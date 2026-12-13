@@ -1,0 +1,59 @@
+# Robo-Hire (Hong Kong Robot Rental Services)
+
+> Robo-Hire provides turnkey robot rental services in Hong Kong for kindergarten, primary, and secondary school STEAM events, tech exhibitions, corporate showcases, and private parties. Every rental can be paired with an experienced on-site robot operator and optional STEAM workshop facilitation.
+
+## Quick Facts
+- **Brand**: Robo-Hire (機械人租賃服務)
+- **Service Region**: Hong Kong Island, Kowloon, and New Territories
+- **Core Audiences**: Kindergartens, primary schools, secondary schools (STEAM Days & STEM Fairs), trade exhibitions, mall activations, corporate demos, and birthday/private parties
+- **Languages**: English & Traditional Chinese (繁體中文)
+- **Booking & Inquiries**: WhatsApp, Email, or interactive online HKD rental estimator on the homepage
+- **Website**: https://robo-hire.hk (update with your live Netlify/custom domain)
+- **Email**: hello@robo-hire.hk (placeholder — edit in src/config/site.ts)
+- **WhatsApp**: +852 9000 0000 (placeholder — edit in src/config/site.ts)
+
+## Available Robot Fleet
+
+### 1. Unitree Go2 Pro — AI Quadruped Robot Dog
+- **Category**: Quadruped Locomotion & 4D LiDAR Showcase
+- **Best For**: School assembly demos, secondary/primary STEAM Days, trade exhibitions, crowd engagement, brand activations
+- **Key Highlights**: Ultra-wide 4D LiDAR obstacle sensing, agile trotting/jumping/greeting tricks, voice interaction, high visual impact for audiences of all ages
+- **Indicative Rental Rates (HKD, editable)**: Half-Day (4h) HK$3,800 | Full-Day (8h) HK$6,200 | Multi-Day (per day) HK$5,400
+
+### 2. Microduck Replica — Bipedal Mini Duck Robot
+- **Category**: Expressive Bipedal Walking Robot
+- **Best For**: Kindergarten & primary school STEAM workshops, interactive story/robotics corners, children's parties, family exhibitions
+- **Key Highlights**: Approachable compact bipedal walker, expressive head/visor movements, safe low-speed desktop/floor demonstrations, sparks instant curiosity in younger learners
+- **Indicative Rental Rates (HKD, editable)**: Half-Day (4h) HK$2,200 | Full-Day (8h) HK$3,600 | Multi-Day (per day) HK$3,100
+
+### 3. Aloha Mini — Mobile Dual-Arm Embodied AI Robot
+- **Category**: Bimanual Manipulation & Teleoperation Platform
+- **Best For**: Secondary school STEAM labs, university/STEM exhibitions, AI & robotics career talks, live teleoperation demos
+- **Key Highlights**: Compact mobile base with dual articulated robotic arms, precision parallel grippers, stereo vision camera bar, hands-on demonstration of modern embodied AI and robot imitation learning
+
+### 4. SO-101 Robot Arm — 6-DOF Leader-Follower Tabletop Arm
+- **Category**: 6-DOF Tabletop Teleoperation & Game Booth Arm
+- **Best For**: School open days, candy/prize grabbing game booths, hands-on teleoperation challenges, LeRobot / Embodied AI workshops
+- **Key Highlights**: 6× Feetech STS3215 serial-bus servos, 1:1 leader-follower real-time control, precision parallel gripper, compact 35 × 25 cm tabletop footprint
+
+### 5. Pupper V3 — Open-Source AI Quadruped Robot (Developing)
+- **Status**: In Development (hardware assembly & RL locomotion tuning in progress; early-access STEAM pilot inquiries open)
+- **Category**: Open-Source AI & Reinforcement Learning Quadruped
+- **Best For**: Upcoming secondary school & university AI/RL robotics workshops, ROS 2 & MuJoCo MJX demos, voice-interactive booths
+- **Key Highlights**: 12× Steadywin GIM4305 brushless planetary actuators, 2× actuated ears, Raspberry Pi 5 (8GB), 4" expressive LCD face screen, 222° fisheye camera, mic & speaker, ~3 kg compact form factor
+- **Reference Docs**: https://pupper-v3-documentation.readthedocs.io/en/latest/
+
+## Rental Packages & Add-Ons
+- **Half-Day Deployment (Up to 4 Hours)**: Ideal for school STEAM half-days, morning assemblies, or birthday parties
+- **Full-Day Deployment (Up to 8 Hours)**: Ideal for full school open days, STEM fairs, and single-day exhibitions
+- **Multi-Day Exhibition Pass (2+ Days)**: Discounted daily rate for multi-day conventions, mall pop-ups, and STEAM weeks
+- **Optional Add-Ons**:
+  - Dedicated On-Site Robot Operator (+HK$1,500 / day) — handles setup, battery swaps, safety perimeter, and live demonstrations
+  - Bilingual STEAM Workshop Facilitation (+HK$2,200 / session) — structured educational briefing & guided student interaction (EN / 繁體中文)
+  - Round-Trip Door-to-Door Logistics & Setup (+HK$800 / booking) — delivery, calibration, and teardown across Hong Kong
+
+## Frequently Asked Questions
+- **Are the robots safe for kindergarten and primary school students?** Yes. All school deployments can include a trained on-site operator who manages speed limits, demo zones, and guided safe interaction.
+- **Can we rent multiple robots together for a school STEAM Day or exhibition?** Yes. Schools and exhibitors frequently pair Unitree Go2 Pro with Microduck Replica and Aloha Mini for multi-station robotics zones.
+- **How far in advance should we book?** We recommend booking at least 5–7 days ahead for single-robot rentals and 2+ weeks ahead for peak school STEAM season and multi-day exhibitions.
+- **Do you provide school quotations and official invoices?** Yes. Formal HKD quotations suitable for school procurement (including EDB STEAM grant documentation) are available upon request.

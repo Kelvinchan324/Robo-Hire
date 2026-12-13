@@ -1,0 +1,38 @@
+# Robo-Hire robots.txt — Welcoming Search Engines and AI Assistants
+
+User-agent: *
+Allow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-Web
+Allow: /
+
+User-agent: anthropic-ai
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+# Update domain in src/config/site.ts and below after deploying to Netlify
+Sitemap: https://robo-hire.hk/sitemap.xml
+# AI Agent Discovery File: https://robo-hire.hk/llms.txt

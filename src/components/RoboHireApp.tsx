@@ -1,0 +1,1591 @@
+"use client";
+
+import { FormEvent, PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { FlashlightController } from "@/components/FlashlightController";
+import { LocalAiAssistant } from "@/components/LocalAiAssistant";
+import { PastEventsTab } from "@/components/PastEventsTab";
+import { RoboHireMark, RoboHireWordmark } from "@/components/RoboHireMark";
+import { RobotSpecDialog } from "@/components/RobotSpecDialog";
+import { SimRobotId, UnitreeGo2MujocoSim } from "@/components/UnitreeGo2MujocoSim";
+import {
+  ADDONS,
+  DURATION_TIERS,
+  DurationTierId,
+  FAQS,
+  Locale,
+  ROBOTS,
+  RobotItem,
+  SITE_CONFIG,
+} from "@/config/site";
+
+type ThemePreference = "system" | "light" | "dark";
+type ResolvedTheme = "light" | "dark";
+type PageTab = "showcase" | "mujoco" | "events";
+type BookingStep = 0 | 1 | 2 | 3;
+
+function getDefaultDateOffset(daysFromToday: number) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromToday);
+  return d.toISOString().slice(0, 10);
+}
+
+function toSimRobotId(robotId: string): SimRobotId {
+  if (robotId === "aloha-mini") return "aloha";
+  if (robotId === "so101-arm") return "so101";
+  if (robotId === "microduck-replica") return "microduck";
+  if (robotId === "pupper-v3") return "pupper";
+  return "go2";
+}
+
+const ROBOT_HEIGHT_BADGE: Record<string, string> = {
+  "aloha-mini": "1.06m",
+  "unitree-go2-pro": "0.40m",
+  "so101-arm": "0.35m",
+  "microduck-replica": "0.27m",
+  "pupper-v3": "0.25m",
+};
+
+const EVENT_TYPE_OPTIONS = [
+  { id: "school-steam", en: "School", zh: "學校" },
+  { id: "exhibition", en: "Exhibition", zh: "展覽" },
+  { id: "party", en: "Party", zh: "派對" },
+  { id: "corporate", en: "Corporate", zh: "企業" },
+] as const;
+
+const KINETIC_ITEMS = [
+  "UNITREE GO2 PRO",
+  "ALOHA MINI",
+  "SO-101 ARM",
+  "MICRODUCK",
+  "PUPPER V3",
+  "HONG KONG ROBOTICS",
+];
+
+export function RoboHireApp() {
+  const [locale, setLocale] = useState<Locale>("en");
+  const [themePref, setThemePref] = useState<ThemePreference>("system");
+  const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
+  const [activeTab, setActiveTab] = useState<PageTab>("showcase");
+  const [inBookSection, setInBookSection] = useState(false);
+  const [simRobot, setSimRobot] = useState<SimRobotId>("go2");
+  const [heroRobotIdx, setHeroRobotIdx] = useState(0);
+  const [heroSlideDir, setHeroSlideDir] = useState<1 | -1>(1);
+  const [heroDragX, setHeroDragX] = useState(0);
+  const [heroDragging, setHeroDragging] = useState(false);
+  const [scanTick, setScanTick] = useState(0);
+  const heroSwipeRef = useRef<{ active: boolean; startX: number; startY: number }>({
+    active: false,
+    startX: 0,
+    startY: 0,
+  });
+  const [activeSpecRobot, setActiveSpecRobot] = useState<RobotItem | null>(null);
+  const [fleetExpanded, setFleetExpanded] = useState(false);
+
+  // Step-by-step Booking Wizard State (clean empty defaults — zero default pricing)
+  const [bookingStep, setBookingStep] = useState<BookingStep>(0);
+  const [quantities, setQuantities] = useState<Record<string, number>>({
+    "unitree-go2-pro": 0,
+    "microduck-replica": 0,
+    "aloha-mini": 0,
+    "so101-arm": 0,
+  });
+  const [pupperWaitlist, setPupperWaitlist] = useState(false);
+  const [durationTier, setDurationTier] = useState<DurationTierId>("full-day");
+  const [startDate, setStartDate] = useState<string>(() => getDefaultDateOffset(7));
+  const [endDate, setEndDate] = useState<string>(() => getDefaultDateOffset(7));
+  const [selectedAddons, setSelectedAddons] = useState<Record<string, boolean>>({
+    operator: false,
+    "steam-workshop": false,
+    logistics: false,
+  });
+
+  // Contact State (Step 4)
+  const [contactName, setContactName] = useState("");
+  const [organization, setOrganization] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [eventType, setEventType] = useState("school-steam");
+  const [notes, setNotes] = useState("");
+  const [submittedRef, setSubmittedRef] = useState<string | null>(null);
+  const [copiedSummary, setCopiedSummary] = useState(false);
+
+  const formRef = useRef<HTMLFormElement>(null);
+  const announcerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem("robo-hire-theme");
+      if (saved === "light" || saved === "dark" || saved === "system") {
+        setThemePref(saved);
+      }
+    } catch {
+      // storage unavailable
+    }
+  }, []);
+
+  useEffect(() => {
+    const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    const applyResolved = () => {
+      const next: ResolvedTheme =
+        themePref === "system" ? (mq.matches ? "dark" : "light") : themePref;
+      setResolvedTheme(next);
+      document.documentElement.dataset.theme = next;
+    };
+    applyResolved();
+    try {
+      window.localStorage.setItem("robo-hire-theme", themePref);
+    } catch {
+      // storage unavailable
+    }
+    if (themePref === "system") {
+      mq.addEventListener("change", applyResolved);
+      return () => mq.removeEventListener("change", applyResolved);
+    }
+  }, [themePref]);
+
+  useEffect(() => {
+    document.documentElement.lang = locale === "zh" ? "zh-HK" : "en";
+  }, [locale]);
+
+  useEffect(() => {
+    if (window.location.hash === "#mujoco") {
+      setActiveTab("mujoco");
+    } else if (window.location.hash === "#past-events") {
+      setActiveTab("events");
+    }
+  }, []);
+
+  const openMujocoTab = (targetRobot?: SimRobotId) => {
+    if (targetRobot) setSimRobot(targetRobot);
+    setActiveTab("mujoco");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openEventsTab = () => {
+    setActiveTab("events");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const openShowcaseSection = (sectionId: string) => {
+    setActiveTab("showcase");
+    requestAnimationFrame(() => {
+      document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
+    });
+  };
+
+  // Sync aria-invalid and aria-describedby with :user-invalid (Modern Web Guidance)
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form) return;
+
+    const linkError = (el: HTMLElement, shown: boolean) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const ids = (el.getAttribute("aria-describedby") || "")
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute("aria-describedby", ids.join(" "));
+      else el.removeAttribute("aria-describedby");
+    };
+
+    const syncAria = (target: EventTarget | null, announce = false) => {
+      if (!(target instanceof HTMLElement)) return;
+      if (!target.matches("input, select, textarea")) return;
+      const invalid = target.matches(":user-invalid");
+      target.setAttribute("aria-invalid", invalid ? "true" : "false");
+      linkError(target, invalid);
+      if (invalid && announce && target.dataset.error && announcerRef.current) {
+        const errEl = document.getElementById(target.dataset.error);
+        if (errEl) announcerRef.current.textContent = errEl.textContent || "";
+      }
+    };
+
+    form.querySelectorAll("input, select, textarea").forEach((el) => {
+      el.setAttribute("aria-invalid", "false");
+    });
+
+    const onBlur = (e: FocusEvent) => syncAria(e.target, true);
+    const onInput = (e: Event) => syncAria(e.target, false);
+    const onInvalid = (e: Event) => syncAria(e.target, false);
+
+    form.addEventListener("blur", onBlur, true);
+    form.addEventListener("input", onInput);
+    form.addEventListener("invalid", onInvalid, true);
+
+    return () => {
+      form.removeEventListener("blur", onBlur, true);
+      form.removeEventListener("input", onInput);
+      form.removeEventListener("invalid", onInvalid, true);
+    };
+  }, [bookingStep, activeTab]);
+
+  const rentalDays = useMemo(() => {
+    if (durationTier !== "multi-day") return 1;
+    const s = new Date(startDate);
+    const e = new Date(endDate);
+    if (Number.isNaN(s.getTime()) || Number.isNaN(e.getTime())) return 2;
+    const diff = Math.round((e.getTime() - s.getTime()) / (1000 * 60 * 60 * 24)) + 1;
+    return Math.max(2, diff);
+  }, [durationTier, startDate, endDate]);
+
+  const selection = useMemo(() => {
+    const robotLines = ROBOTS.filter(
+      (r) => r.status !== "developing" && (quantities[r.id] || 0) > 0
+    ).map((r) => ({ robot: r, qty: quantities[r.id] || 0 }));
+
+    const addonLines = ADDONS.filter((a) => selectedAddons[a.id]);
+    const totalUnits = robotLines.reduce((sum, l) => sum + l.qty, 0);
+
+    return { robotLines, addonLines, totalUnits };
+  }, [quantities, selectedAddons]);
+
+  const selectHeroRobot = (idx: number) => {
+    setHeroSlideDir(idx >= heroRobotIdx ? 1 : -1);
+    setHeroRobotIdx(idx);
+    setScanTick((n) => n + 1);
+  };
+
+  const stepHeroRobot = (delta: 1 | -1) => {
+    setHeroSlideDir(delta);
+    setHeroRobotIdx((prev) => (prev + delta + ROBOTS.length) % ROBOTS.length);
+    setScanTick((n) => n + 1);
+  };
+
+  const onHeroPointerDown = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if ((e.target as HTMLElement).closest("button")) return;
+    heroSwipeRef.current = { active: true, startX: e.clientX, startY: e.clientY };
+    setHeroDragging(true);
+    setHeroDragX(0);
+    try {
+      e.currentTarget.setPointerCapture(e.pointerId);
+    } catch {
+      // ignore
+    }
+  };
+
+  const onHeroPointerMove = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!heroSwipeRef.current.active) return;
+    const dx = e.clientX - heroSwipeRef.current.startX;
+    const dy = e.clientY - heroSwipeRef.current.startY;
+    if (Math.abs(dx) > Math.abs(dy) * 0.8) {
+      setHeroDragX(Math.max(-110, Math.min(110, dx * 0.62)));
+    }
+  };
+
+  const finishHeroSwipe = (e: ReactPointerEvent<HTMLDivElement>) => {
+    if (!heroSwipeRef.current.active) return;
+    const dx = e.clientX - heroSwipeRef.current.startX;
+    const dy = e.clientY - heroSwipeRef.current.startY;
+    heroSwipeRef.current.active = false;
+    setHeroDragging(false);
+    setHeroDragX(0);
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) {
+      try {
+        e.currentTarget.releasePointerCapture(e.pointerId);
+      } catch {
+        // ignore
+      }
+    }
+    if (Math.abs(dx) >= 48 && Math.abs(dx) > Math.abs(dy)) {
+      stepHeroRobot(dx < 0 ? 1 : -1);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab !== "showcase") {
+      setInBookSection(false);
+      return;
+    }
+    const checkBook = () => {
+      const bookEl = document.getElementById("book");
+      if (!bookEl) return;
+      const rect = bookEl.getBoundingClientRect();
+      setInBookSection(rect.top <= window.innerHeight * 0.45 && rect.bottom >= 120);
+    };
+    checkBook();
+    window.addEventListener("scroll", checkBook, { passive: true });
+    window.addEventListener("resize", checkBook, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", checkBook);
+      window.removeEventListener("resize", checkBook);
+    };
+  }, [activeTab]);
+
+  useEffect(() => {
+    if (activeTab !== "showcase") return;
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement ||
+        e.target instanceof HTMLSelectElement
+      ) {
+        return;
+      }
+      if (window.scrollY > 440) return;
+      if (e.key === "ArrowRight") {
+        setHeroSlideDir(1);
+        setHeroRobotIdx((prev) => (prev + 1) % ROBOTS.length);
+        setScanTick((n) => n + 1);
+      } else if (e.key === "ArrowLeft") {
+        setHeroSlideDir(-1);
+        setHeroRobotIdx((prev) => (prev - 1 + ROBOTS.length) % ROBOTS.length);
+        setScanTick((n) => n + 1);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeTab]);
+
+  const adjustQty = (robotId: string, delta: number) => {
+    setQuantities((prev) => ({
+      ...prev,
+      [robotId]: Math.max(0, Math.min(5, (prev[robotId] || 0) + delta)),
+    }));
+  };
+
+  const toggleRobotInEstimator = (robotId: string) => {
+    setQuantities((prev) => ({
+      ...prev,
+      [robotId]: (prev[robotId] || 0) > 0 ? 0 : 1,
+    }));
+  };
+
+  const handleTierSwitch = (tier: DurationTierId) => {
+    setDurationTier(tier);
+    if (tier === "multi-day") {
+      const s = new Date(startDate);
+      const e = new Date(endDate);
+      if (Number.isNaN(e.getTime()) || e <= s) {
+        const next = new Date(s);
+        next.setDate(next.getDate() + 1);
+        setEndDate(next.toISOString().slice(0, 10));
+      }
+    } else {
+      setEndDate(startDate);
+    }
+  };
+
+  const handleBookSimilar = (robotIds: string[]) => {
+    const next: Record<string, number> = {
+      "unitree-go2-pro": 0,
+      "microduck-replica": 0,
+      "aloha-mini": 0,
+      "so101-arm": 0,
+    };
+    for (const id of robotIds) {
+      next[id] = 1;
+    }
+    setQuantities(next);
+    setBookingStep(0);
+    openShowcaseSection("book");
+  };
+
+  const buildSummaryText = (refCode?: string) => {
+    const tierObj = DURATION_TIERS.find((t) => t.id === durationTier)!;
+    const evObj = EVENT_TYPE_OPTIONS.find((e) => e.id === eventType);
+    const robotSummary =
+      selection.robotLines.length > 0
+        ? selection.robotLines.map((l) => `- ${l.robot.name} × ${l.qty}`).join("\n")
+        : locale === "en"
+          ? "- Open to recommendation"
+          : "- 待推薦";
+
+    const addonSummary =
+      selection.addonLines.length > 0
+        ? selection.addonLines.map((a) => `- ${a.name[locale]}`).join("\n")
+        : null;
+
+    const dateRange =
+      durationTier === "multi-day"
+        ? `${startDate} to ${endDate} (${rentalDays}d)`
+        : startDate;
+
+    return [
+      `[Robo-Hire]${refCode ? ` #${refCode}` : ""}`,
+      `${evObj ? evObj[locale] : eventType} · ${tierObj.name[locale]} · ${dateRange}`,
+      robotSummary,
+      pupperWaitlist ? "- Pupper V3 (Developing · Waitlist)" : null,
+      addonSummary,
+      contactName ? `${locale === "en" ? "Name" : "聯絡人"}: ${contactName}` : null,
+      organization ? `${locale === "en" ? "Org" : "機構"}: ${organization}` : null,
+      phone ? `${locale === "en" ? "Phone" : "電話"}: ${phone}` : null,
+      email ? `Email: ${email}` : null,
+      notes ? `${locale === "en" ? "Notes" : "備註"}: ${notes}` : null,
+    ]
+      .filter(Boolean)
+      .join("\n");
+  };
+
+  const handleBookingSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!e.currentTarget.checkValidity()) {
+      e.currentTarget.reportValidity();
+      return;
+    }
+    setSubmittedRef(`RH-${Math.floor(100000 + Math.random() * 900000)}`);
+  };
+
+  const whatsappHref = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
+    buildSummaryText(submittedRef || undefined)
+  )}`;
+
+  const mailtoHref = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(
+    `Robo-Hire Inquiry${organization ? ` - ${organization}` : ""}`
+  )}&body=${encodeURIComponent(buildSummaryText(submittedRef || undefined))}`;
+
+  const handleCopySummary = async () => {
+    try {
+      await navigator.clipboard.writeText(buildSummaryText(submittedRef || undefined));
+      setCopiedSummary(true);
+      setTimeout(() => setCopiedSummary(false), 2400);
+    } catch {
+      // Clipboard unavailable
+    }
+  };
+
+  const heroRobot = ROBOTS[heroRobotIdx];
+
+  // Crisp one-word guidance per step with live compact status hint
+  const selectedAddonCount = selection.addonLines.length;
+  const wizardSteps = [
+    {
+      idx: 0 as BookingStep,
+      num: "01",
+      en: "Robots",
+      zh: "機械人",
+      meta:
+        selection.totalUnits > 0
+          ? `${selection.totalUnits} ${locale === "en" ? "unit(s)" : "部"}`
+          : pupperWaitlist
+            ? locale === "en"
+              ? "Waitlist"
+              : "候補"
+            : locale === "en"
+              ? "Pick"
+              : "選擇",
+    },
+    {
+      idx: 1 as BookingStep,
+      num: "02",
+      en: "Date",
+      zh: "日期",
+      meta: `${durationTier === "half-day" ? "4h" : durationTier === "full-day" ? "8h" : `${rentalDays}d`} · ${startDate.slice(5)}`,
+    },
+    {
+      idx: 2 as BookingStep,
+      num: "03",
+      en: "Support",
+      zh: "支援",
+      meta:
+        selectedAddonCount > 0
+          ? `${selectedAddonCount} ${locale === "en" ? "on" : "項"}`
+          : locale === "en"
+            ? "Optional"
+            : "選配",
+    },
+    {
+      idx: 3 as BookingStep,
+      num: "04",
+      en: "Send",
+      zh: "聯絡",
+      meta: submittedRef ? `#${submittedRef}` : locale === "en" ? "Quote" : "報價",
+    },
+  ];
+
+  const hasSelection = selection.totalUnits > 0 || pupperWaitlist;
+
+  return (
+    <>
+      <FlashlightController />
+
+      <a href="#main-content" className="skip-link visually-hidden">
+        {locale === "en" ? "Skip to main content" : "跳至主要內容"}
+      </a>
+
+      <div ref={announcerRef} aria-live="polite" className="visually-hidden" />
+
+      {/* Minimal Floating Pill Header */}
+      <header className="site-header">
+        <div className="header-bar">
+          <a
+            href="#top"
+            className="brand-link"
+            aria-label="Robo-Hire Home"
+            onClick={(e) => {
+              e.preventDefault();
+              openShowcaseSection("top");
+            }}
+          >
+            <RoboHireMark size={34} />
+            <RoboHireWordmark height={17} />
+            <span className="visually-hidden">ROBO-HIRE</span>
+          </a>
+
+          <div className="page-tabs" role="tablist" aria-label={locale === "en" ? "Page views" : "頁面分頁"}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "showcase" && !inBookSection}
+              className={`page-tab-btn ${activeTab === "showcase" && !inBookSection ? "active" : ""}`}
+              onClick={() => openShowcaseSection("top")}
+            >
+              {activeTab === "showcase" && !inBookSection && (
+                <span className="tab-live-dot" aria-hidden="true" />
+              )}
+              {locale === "en" ? "Home" : "首頁"}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "mujoco"}
+              className={`page-tab-btn ${activeTab === "mujoco" ? "active" : ""}`}
+              onClick={() => openMujocoTab()}
+            >
+              {activeTab === "mujoco" && <span className="tab-live-dot" aria-hidden="true" />}
+              {locale === "en" ? "3D Simulator" : "3D 模擬器"}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={activeTab === "events"}
+              className={`page-tab-btn ${activeTab === "events" ? "active" : ""}`}
+              onClick={openEventsTab}
+            >
+              {activeTab === "events" && <span className="tab-live-dot" aria-hidden="true" />}
+              {locale === "en" ? "Events" : "過往活動"}
+            </button>
+            <a
+              href="#book"
+              className={`page-tab-link ${activeTab === "showcase" && inBookSection ? "active" : ""}`}
+              onClick={(e) => {
+                e.preventDefault();
+                openShowcaseSection("book");
+              }}
+            >
+              {activeTab === "showcase" && inBookSection && (
+                <span className="tab-live-dot" aria-hidden="true" />
+              )}
+              {locale === "en" ? "Rent a Robot" : "租借機械人"}
+            </a>
+          </div>
+
+          <div className="header-actions">
+            <div
+              className="theme-segmented"
+              role="group"
+              aria-label={locale === "en" ? "Color theme" : "外觀主題"}
+            >
+              <button
+                type="button"
+                className={`theme-seg-btn ${themePref === "light" ? "active" : ""}`}
+                onClick={() => setThemePref("light")}
+                aria-pressed={themePref === "light"}
+                aria-label={locale === "en" ? "Light mode" : "淺色模式"}
+                title={locale === "en" ? "Light" : "淺色"}
+              >
+                <span aria-hidden="true">☀</span>
+              </button>
+              <button
+                type="button"
+                className={`theme-seg-btn ${themePref === "system" ? "active" : ""}`}
+                onClick={() => setThemePref("system")}
+                aria-pressed={themePref === "system"}
+                aria-label={locale === "en" ? "Same as system" : "跟隨系統"}
+                title={locale === "en" ? "Same as system" : "跟隨系統"}
+              >
+                <span aria-hidden="true">◐</span>
+                <span>{locale === "en" ? "Auto" : "系統"}</span>
+              </button>
+              <button
+                type="button"
+                className={`theme-seg-btn ${themePref === "dark" ? "active" : ""}`}
+                onClick={() => setThemePref("dark")}
+                aria-pressed={themePref === "dark"}
+                aria-label={locale === "en" ? "Dark mode" : "深色模式"}
+                title={locale === "en" ? "Dark" : "深色"}
+              >
+                <span aria-hidden="true">☾</span>
+              </button>
+            </div>
+
+            <div className="lang-toggle" role="group" aria-label="Language switcher">
+              <button
+                type="button"
+                className={`lang-btn ${locale === "en" ? "active" : ""}`}
+                onClick={() => setLocale("en")}
+                aria-pressed={locale === "en"}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                className={`lang-btn ${locale === "zh" ? "active" : ""}`}
+                onClick={() => setLocale("zh")}
+                aria-pressed={locale === "zh"}
+              >
+                繁中
+              </button>
+            </div>
+
+            <a
+              href="#book"
+              className="header-cta"
+              onClick={(e) => {
+                e.preventDefault();
+                openShowcaseSection("book");
+              }}
+            >
+              {locale === "en" ? "Rent ↗" : "租借 ↗"}
+            </a>
+          </div>
+        </div>
+      </header>
+
+      <main id="main-content">
+        {activeTab === "mujoco" ? (
+          <section id="mujoco" className="mujoco-tab-section">
+            <div className="container">
+              <UnitreeGo2MujocoSim
+                locale={locale}
+                theme={resolvedTheme}
+                robot={simRobot}
+                onRobotChange={setSimRobot}
+                onBookRobot={(r) => {
+                  if (r === "pupper") {
+                    setPupperWaitlist(true);
+                    setBookingStep(3);
+                  } else {
+                    const key =
+                      r === "microduck"
+                        ? "microduck-replica"
+                        : r === "aloha"
+                          ? "aloha-mini"
+                          : r === "so101"
+                            ? "so101-arm"
+                            : "unitree-go2-pro";
+                    setQuantities((prev) => ({
+                      ...prev,
+                      [key]: Math.max(1, prev[key] || 0),
+                    }));
+                    setBookingStep(0);
+                  }
+                  openShowcaseSection("book");
+                }}
+              />
+            </div>
+          </section>
+        ) : activeTab === "events" ? (
+          <PastEventsTab locale={locale} onBookSimilar={handleBookSimilar} />
+        ) : (
+          <>
+            {/* 1. Full-Viewport Editorial Hero with Artistic Volumetric Light & Lidar Rings */}
+            <section id="top" className="editorial-hero">
+              <div className="hero-art-glow" aria-hidden="true" />
+              <svg
+                className="hero-radar-svg"
+                viewBox="0 0 600 600"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="300" cy="300" r="260" stroke="currentColor" strokeOpacity="0.14" strokeDasharray="4 8" />
+                <circle cx="300" cy="300" r="195" stroke="currentColor" strokeOpacity="0.18" />
+                <circle cx="300" cy="300" r="130" stroke="currentColor" strokeOpacity="0.12" strokeDasharray="2 6" />
+                <path d="M300 24V72M300 528V576M24 300H72M528 300H576" stroke="currentColor" strokeOpacity="0.22" strokeWidth="1.2" />
+              </svg>
+              <div className="hero-corner-marks" aria-hidden="true">
+                <span className="corner tl" />
+                <span className="corner tr" />
+                <span className="corner bl" />
+                <span className="corner br" />
+              </div>
+              <div key={scanTick} className="hero-scan-line" aria-hidden="true" />
+
+              <div className="hero-stage-overlay">
+                <div className="hero-editorial-row">
+                  <h1 className="hero-display-word">ROBO-HIRE</h1>
+                  <p className="hero-kicker-block">
+                    {locale === "en" ? "ROBOT RENTAL FOR HONG KONG" : "香港機械人租賃"}
+                  </p>
+                </div>
+
+                <div
+                  className={`hero-robot-showcase ${heroDragging ? "dragging" : ""}`}
+                  onPointerDown={onHeroPointerDown}
+                  onPointerMove={onHeroPointerMove}
+                  onPointerUp={finishHeroSwipe}
+                  onPointerCancel={finishHeroSwipe}
+                >
+                  <button
+                    type="button"
+                    className="hero-nav-arrow prev"
+                    aria-label={locale === "en" ? "Previous robot" : "上一款機械人"}
+                    onClick={() => stepHeroRobot(-1)}
+                  >
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M15 18l-6-6 6-6" />
+                    </svg>
+                  </button>
+
+                  <div
+                    className="hero-photo-track"
+                    style={{
+                      transform: heroDragX !== 0 ? `translate3d(${heroDragX}px, 0, 0)` : undefined,
+                      transition: heroDragging ? "none" : "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
+                    }}
+                  >
+                    <img
+                      key={heroRobot.id}
+                      src={heroRobot.image}
+                      alt={heroRobot.imageAlt[locale]}
+                      className={`hero-real-photo ${heroSlideDir > 0 ? "slide-from-right" : "slide-from-left"}`}
+                      draggable={false}
+                      fetchPriority="high"
+                    />
+                  </div>
+
+                  <button
+                    type="button"
+                    className="hero-nav-arrow next"
+                    aria-label={locale === "en" ? "Next robot" : "下一款機械人"}
+                    onClick={() => stepHeroRobot(1)}
+                  >
+                    <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                      <path d="M9 18l6-6-6-6" />
+                    </svg>
+                  </button>
+                </div>
+
+                <div className="hero-bottom-dock">
+                  <div className="glass-pill" role="tablist" aria-label="Switch featured robot">
+                    {ROBOTS.map((r, idx) => (
+                      <button
+                        key={r.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={heroRobotIdx === idx}
+                        className={`pill-switch-btn ${heroRobotIdx === idx ? "active" : ""}`}
+                        onClick={() => selectHeroRobot(idx)}
+                      >
+                        {heroRobotIdx === idx && <span className="pill-blue-dot" aria-hidden="true" />}
+                        {r.name}
+                        {r.status === "developing" && (
+                          <span className="pill-dev-tag">{locale === "en" ? "Dev" : "開發中"}</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+
+                  <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+                    <button
+                      type="button"
+                      className="hero-action-pill secondary-pill"
+                      onClick={() => openMujocoTab(toSimRobotId(heroRobot.id))}
+                    >
+                      <span>{locale === "en" ? "3D Lineup Sim" : "4 機 3D 模擬"}</span>
+                      <span className="pill-arrow-circle" aria-hidden="true">
+                        ▶
+                      </span>
+                    </button>
+                    <a
+                      href="#book"
+                      className="hero-action-pill"
+                      onClick={(e) => {
+                        e.preventDefault();
+                        if (heroRobot.status === "developing") {
+                          setPupperWaitlist(true);
+                          setBookingStep(3);
+                        } else {
+                          setQuantities((prev) => ({
+                            ...prev,
+                            [heroRobot.id]: Math.max(1, prev[heroRobot.id] || 0),
+                          }));
+                          setBookingStep(0);
+                        }
+                        openShowcaseSection("book");
+                      }}
+                    >
+                      <span>
+                        {heroRobot.status === "developing"
+                          ? locale === "en"
+                            ? `Waitlist ${heroRobot.name}`
+                            : `查詢 ${heroRobot.name}`
+                          : locale === "en"
+                            ? `Rent ${heroRobot.name}`
+                            : `租借 ${heroRobot.name}`}
+                      </span>
+                      <span className="pill-arrow-circle" aria-hidden="true">
+                        ↗
+                      </span>
+                    </a>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Artistic Kinetic Editorial Ribbon */}
+            <div className="kinetic-ribbon" aria-hidden="true">
+              <div className="kinetic-track">
+                {[...KINETIC_ITEMS, ...KINETIC_ITEMS, ...KINETIC_ITEMS, ...KINETIC_ITEMS].map(
+                  (label, i) => (
+                    <span
+                      key={i}
+                      className={`kinetic-word ${i % 2 === 1 ? "kinetic-outline" : ""}`}
+                    >
+                      {label}
+                      <span className="kinetic-sep">◆</span>
+                    </span>
+                  )
+                )}
+              </div>
+            </div>
+
+            {/* 2. Past Events — Photo-Only Horizontal Auto-Looping Gallery */}
+            <PastEventsTab
+              locale={locale}
+              embedded
+              onBookSimilar={handleBookSimilar}
+              onOpenEvents={openEventsTab}
+            />
+
+            {/* 3. Rent a Robot — Guided Step-by-Step Rental Section */}
+            <section id="book" className="section">
+              <div className="container">
+                <div className="section-top rent-header-row">
+                  <h2 className="section-title">
+                    {locale === "en" ? "Rent a Robot" : "租借機械人"}
+                  </h2>
+                  <span className="mono rent-step-counter">
+                    {locale === "en" ? `STEP 0${bookingStep + 1} / 04` : `步驟 0${bookingStep + 1} / 04`}
+                  </span>
+                </div>
+
+                {/* Full-width Guided Steps Tab Bar */}
+                <div
+                  className="rent-stepper"
+                  role="tablist"
+                  aria-label={locale === "en" ? "Rental steps" : "租借步驟"}
+                >
+                  <div
+                    className="rent-stepper-progress"
+                    style={{ width: `${((bookingStep + 1) / 4) * 100}%` }}
+                    aria-hidden="true"
+                  />
+                  {wizardSteps.map((s) => {
+                    const isActive = bookingStep === s.idx;
+                    const isDone = bookingStep > s.idx;
+                    return (
+                      <button
+                        key={s.idx}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        className={`rent-step-tab ${isActive ? "active" : ""} ${isDone ? "done" : ""}`}
+                        onClick={() => setBookingStep(s.idx)}
+                      >
+                        <span className="rent-step-badge mono" aria-hidden="true">
+                          {isDone ? "✓" : s.num}
+                        </span>
+                        <span className="rent-step-text">
+                          <span className="rent-step-label">{s[locale]}</span>
+                          <span className="rent-step-meta mono">{s.meta}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                <div className="book-grid">
+                  <div className="fl-surface book-panel">
+                    <div className="fl-overlay" aria-hidden="true" />
+
+                    {/* Step 01: Robots */}
+                    {bookingStep === 0 && (
+                      <div className="wizard-pane">
+                        <h3 className="wizard-q">{locale === "en" ? "Robots" : "機械人"}</h3>
+                        <div className="picker-list">
+                          {ROBOTS.map((r) => {
+                            const isDeveloping = r.status === "developing";
+                            const qty = isDeveloping ? 0 : quantities[r.id] || 0;
+                            const isOn = isDeveloping ? pupperWaitlist : qty > 0;
+                            return (
+                              <div
+                                key={r.id}
+                                className={`picker-row ${isOn ? "active" : ""} ${isDeveloping ? "developing" : ""}`}
+                              >
+                                <div className="picker-left">
+                                  <div className="picker-thumb-box">
+                                    <img src={r.image} alt="" className="picker-thumb" />
+                                  </div>
+                                  <div>
+                                    <strong style={{ display: "block", fontSize: "0.95rem" }}>
+                                      {locale === "en" ? r.name : r.zhName}
+                                    </strong>
+                                    <span
+                                      className="mono"
+                                      style={{ fontSize: "0.75rem", color: "var(--ink-secondary)" }}
+                                    >
+                                      {ROBOT_HEIGHT_BADGE[r.id]} ·{" "}
+                                      {isDeveloping
+                                        ? locale === "en"
+                                          ? "Developing"
+                                          : "開發中"
+                                        : locale === "en"
+                                          ? "Ready"
+                                          : "供應中"}
+                                    </span>
+                                  </div>
+                                </div>
+
+                                <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
+                                  {!isDeveloping && qty > 0 && (
+                                    <div className="qty-control" aria-label={`${r.name} quantity`}>
+                                      <button
+                                        type="button"
+                                        className="qty-btn"
+                                        onClick={() => adjustQty(r.id, -1)}
+                                        aria-label={`Decrease ${r.name} quantity`}
+                                      >
+                                        −
+                                      </button>
+                                      <span className="qty-val mono tabular">{qty}</span>
+                                      <button
+                                        type="button"
+                                        className="qty-btn"
+                                        onClick={() => adjustQty(r.id, 1)}
+                                        aria-label={`Increase ${r.name} quantity`}
+                                      >
+                                        +
+                                      </button>
+                                    </div>
+                                  )}
+
+                                  <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={isOn}
+                                    className={`toggle-switch ${isOn ? "on" : ""}`}
+                                    onClick={() => {
+                                      if (isDeveloping) setPupperWaitlist((v) => !v);
+                                      else toggleRobotInEstimator(r.id);
+                                    }}
+                                    aria-label={r.name}
+                                  >
+                                    <span className="toggle-knob" />
+                                  </button>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step 02: Date */}
+                    {bookingStep === 1 && (
+                      <div className="wizard-pane">
+                        <h3 className="wizard-q">{locale === "en" ? "Schedule" : "日期"}</h3>
+
+                        <div className="tier-row" role="radiogroup" aria-label="Duration">
+                          {DURATION_TIERS.map((tier) => (
+                            <button
+                              key={tier.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={durationTier === tier.id}
+                              className={`tier-chip ${durationTier === tier.id ? "active" : ""}`}
+                              onClick={() => handleTierSwitch(tier.id)}
+                            >
+                              <strong style={{ display: "block", fontSize: "0.9rem" }}>
+                                {tier.id === "half-day"
+                                  ? locale === "en"
+                                    ? "Half-Day"
+                                    : "半日"
+                                  : tier.id === "full-day"
+                                    ? locale === "en"
+                                      ? "Full-Day"
+                                      : "全日"
+                                    : locale === "en"
+                                      ? "Multi-Day"
+                                      : "多日"}
+                              </strong>
+                              <span
+                                className="mono"
+                                style={{ fontSize: "0.74rem", color: "var(--ink-secondary)" }}
+                              >
+                                {tier.id === "half-day"
+                                  ? "4h"
+                                  : tier.id === "full-day"
+                                    ? "8h"
+                                    : "2+d"}
+                              </span>
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="event-type-pills" role="radiogroup" aria-label="Event type">
+                          {EVENT_TYPE_OPTIONS.map((opt) => (
+                            <button
+                              key={opt.id}
+                              type="button"
+                              role="radio"
+                              aria-checked={eventType === opt.id}
+                              className={`event-type-pill ${eventType === opt.id ? "active" : ""}`}
+                              onClick={() => setEventType(opt.id)}
+                            >
+                              {opt[locale]}
+                            </button>
+                          ))}
+                        </div>
+
+                        <div className="form-grid">
+                          <div className="field">
+                            <label htmlFor="event-start-date">
+                              {locale === "en" ? "Start" : "開始"}
+                            </label>
+                            <input
+                              id="event-start-date"
+                              type="date"
+                              value={startDate}
+                              onChange={(e) => {
+                                setStartDate(e.target.value);
+                                if (durationTier !== "multi-day" || e.target.value > endDate) {
+                                  setEndDate(e.target.value);
+                                }
+                              }}
+                            />
+                          </div>
+                          <div className="field">
+                            <label htmlFor="event-end-date">
+                              {locale === "en" ? "End" : "結束"}
+                            </label>
+                            <input
+                              id="event-end-date"
+                              type="date"
+                              min={startDate}
+                              value={durationTier === "multi-day" ? endDate : startDate}
+                              disabled={durationTier !== "multi-day"}
+                              onChange={(e) => setEndDate(e.target.value)}
+                            />
+                          </div>
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step 03: Support */}
+                    {bookingStep === 2 && (
+                      <div className="wizard-pane">
+                        <h3 className="wizard-q">{locale === "en" ? "Support" : "支援"}</h3>
+                        <div className="picker-list">
+                          {ADDONS.map((addon) => {
+                            const checked = Boolean(selectedAddons[addon.id]);
+                            return (
+                              <div
+                                key={addon.id}
+                                className={`picker-row ${checked ? "active" : ""}`}
+                              >
+                                <div>
+                                  <strong style={{ display: "block", fontSize: "0.94rem" }}>
+                                    {addon.name[locale]}
+                                  </strong>
+                                  <span
+                                    className="mono"
+                                    style={{ fontSize: "0.74rem", color: "var(--ink-secondary)" }}
+                                  >
+                                    {addon.billing === "per-day"
+                                      ? locale === "en"
+                                        ? "Per day"
+                                        : "按日"
+                                      : locale === "en"
+                                        ? "Optional"
+                                        : "選配"}
+                                  </span>
+                                </div>
+                                <button
+                                  type="button"
+                                  role="switch"
+                                  aria-checked={checked}
+                                  className={`toggle-switch ${checked ? "on" : ""}`}
+                                  onClick={() =>
+                                    setSelectedAddons((prev) => ({
+                                      ...prev,
+                                      [addon.id]: !prev[addon.id],
+                                    }))
+                                  }
+                                  aria-label={addon.name[locale]}
+                                >
+                                  <span className="toggle-knob" />
+                                </button>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* Step 04: Contact */}
+                    {bookingStep === 3 && (
+                      <div className="wizard-pane">
+                        <h3 className="wizard-q">{locale === "en" ? "Contact" : "聯絡"}</h3>
+                        <form ref={formRef} onSubmit={handleBookingSubmit} className="form-grid" noValidate>
+                          <div className="field">
+                            <label htmlFor="contact-name">{locale === "en" ? "Name *" : "姓名 *"}</label>
+                            <input
+                              id="contact-name"
+                              name="name"
+                              type="text"
+                              required
+                              autoComplete="name"
+                              data-error="name-error"
+                              value={contactName}
+                              onChange={(e) => setContactName(e.target.value)}
+                              placeholder={locale === "en" ? "Ms. Chan" : "陳老師"}
+                            />
+                            <div id="name-error" className="error-msg">
+                              {locale === "en" ? "Required." : "必填。"}
+                            </div>
+                          </div>
+
+                          <div className="field">
+                            <label htmlFor="contact-org">{locale === "en" ? "Org" : "機構"}</label>
+                            <input
+                              id="contact-org"
+                              name="organization"
+                              type="text"
+                              autoComplete="organization"
+                              value={organization}
+                              onChange={(e) => setOrganization(e.target.value)}
+                              placeholder={locale === "en" ? "Optional" : "選填"}
+                            />
+                          </div>
+
+                          <div className="field">
+                            <label htmlFor="contact-email">{locale === "en" ? "Email *" : "電郵 *"}</label>
+                            <input
+                              id="contact-email"
+                              name="email"
+                              type="email"
+                              required
+                              autoComplete="email"
+                              data-error="email-error"
+                              value={email}
+                              onChange={(e) => setEmail(e.target.value)}
+                              placeholder="name@school.edu.hk"
+                            />
+                            <div id="email-error" className="error-msg">
+                              {locale === "en" ? "Invalid email." : "電郵無效。"}
+                            </div>
+                          </div>
+
+                          <div className="field">
+                            <label htmlFor="contact-phone">{locale === "en" ? "Phone *" : "電話 *"}</label>
+                            <input
+                              id="contact-phone"
+                              name="tel"
+                              type="tel"
+                              required
+                              minLength={8}
+                              autoComplete="tel"
+                              data-error="phone-error"
+                              value={phone}
+                              onChange={(e) => setPhone(e.target.value)}
+                              placeholder="+852 9XXX XXXX"
+                            />
+                            <div id="phone-error" className="error-msg">
+                              {locale === "en" ? "8+ digits." : "最少 8 位數字。"}
+                            </div>
+                          </div>
+
+                          <div className="field full">
+                            <label htmlFor="event-notes">{locale === "en" ? "Notes" : "備註"}</label>
+                            <input
+                              id="event-notes"
+                              type="text"
+                              value={notes}
+                              onChange={(e) => setNotes(e.target.value)}
+                              placeholder={locale === "en" ? "District, audience..." : "地區、人數..."}
+                            />
+                          </div>
+
+                          <div className="field full">
+                            <button type="submit" className="btn btn-primary">
+                              {locale === "en" ? "Create Ref" : "產生編號"}
+                            </button>
+                          </div>
+                        </form>
+                      </div>
+                    )}
+
+                    {/* Step Wizard Prev / Next Bar */}
+                    <div className="wizard-nav">
+                      <button
+                        type="button"
+                        className="btn btn-outline btn-sm"
+                        disabled={bookingStep === 0}
+                        onClick={() => setBookingStep((s) => Math.max(0, s - 1) as BookingStep)}
+                      >
+                        ← {locale === "en" ? "Back" : "上一步"}
+                      </button>
+
+                      <span className="mono" style={{ fontSize: "0.75rem", color: "var(--ink-muted)" }}>
+                        {bookingStep + 1} / 4
+                      </span>
+
+                      {bookingStep < 3 ? (
+                        <button
+                          type="button"
+                          className="btn btn-dark btn-sm"
+                          onClick={() => setBookingStep((s) => Math.min(3, s + 1) as BookingStep)}
+                        >
+                          {locale === "en" ? "Next →" : "下一步 →"}
+                        </button>
+                      ) : (
+                        <a
+                          href={whatsappHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="btn btn-whatsapp btn-sm"
+                        >
+                          WhatsApp ↗
+                        </a>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Clean Custom-Quote Summary (Zero Default Pricing) */}
+                  <aside className="quote-card" aria-label={locale === "en" ? "Booking summary" : "預約摘要"}>
+                    <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                      <span
+                        className="mono"
+                        style={{ fontSize: "0.74rem", color: "var(--blue)", fontWeight: 600 }}
+                      >
+                        {locale === "en" ? "SUMMARY" : "摘要"}
+                      </span>
+                      <span className="mono tabular" style={{ fontSize: "0.76rem", color: "var(--ink-muted)" }}>
+                        {selection.totalUnits} {locale === "en" ? "unit(s)" : "部"}
+                      </span>
+                    </div>
+
+                    <div className="quote-lines">
+                      {!hasSelection ? (
+                        <span style={{ color: "var(--ink-muted)" }}>
+                          {locale === "en" ? "Select robots in 01." : "於 01 選擇機械人。"}
+                        </span>
+                      ) : (
+                        <>
+                          {selection.robotLines.map((l) => (
+                            <div key={l.robot.id} className="quote-line">
+                              <span>{l.robot.name}</span>
+                              <strong className="mono tabular">× {l.qty}</strong>
+                            </div>
+                          ))}
+                          {pupperWaitlist && (
+                            <div className="quote-line" style={{ color: "#b45309" }}>
+                              <span>Pupper V3</span>
+                              <span className="mono">{locale === "en" ? "Waitlist" : "早鳥"}</span>
+                            </div>
+                          )}
+                        </>
+                      )}
+
+                      {selection.addonLines.map((a) => (
+                        <div key={a.id} className="quote-line" style={{ color: "var(--ink-secondary)" }}>
+                          <span>+ {a.name[locale]}</span>
+                          <span className="mono">✓</span>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="quote-total-row">
+                      <span style={{ fontWeight: 500 }}>{locale === "en" ? "Quote" : "報價"}</span>
+                      <span className="quote-custom-tag mono">
+                        {locale === "en" ? "Custom" : "度身報價"}
+                      </span>
+                    </div>
+
+                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--ink-muted)" }}>
+                      {durationTier === "multi-day"
+                        ? `${startDate} → ${endDate} (${rentalDays}d)`
+                        : `${startDate} · ${durationTier === "half-day" ? "4h" : "8h"}`}
+                    </p>
+
+                    {submittedRef && (
+                      <div className="quote-confirm-banner" role="status">
+                        <strong>#{submittedRef}</strong>
+                      </div>
+                    )}
+
+                    <div className="quote-actions">
+                      <a
+                        href={whatsappHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn btn-whatsapp"
+                      >
+                        {locale === "en" ? "WhatsApp ↗" : "WhatsApp 發送 ↗"}
+                      </a>
+                      <a href={mailtoHref} className="btn btn-outline">
+                        {locale === "en" ? "Email" : "電郵查詢"}
+                      </a>
+                      <button type="button" className="btn btn-outline btn-sm" onClick={handleCopySummary}>
+                        {copiedSummary
+                          ? locale === "en"
+                            ? "Copied ✓"
+                            : "已複製 ✓"
+                          : locale === "en"
+                            ? "Copy"
+                            : "複製"}
+                      </button>
+                    </div>
+                  </aside>
+                </div>
+              </div>
+            </section>
+
+            {/* 4. Compact Fleet Section (Small Strip by Default, Expandable) */}
+            <section id="fleet" className="section fleet-compact-section">
+              <div className="container">
+                <div className="section-top" style={{ marginBottom: "20px" }}>
+                  <h2 className="section-title">{locale === "en" ? "Fleet" : "機械人"}</h2>
+                  <div style={{ display: "inline-flex", gap: "8px", alignItems: "center" }}>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      onClick={() => openMujocoTab("go2")}
+                    >
+                      {locale === "en" ? "3D Lineup ▶" : "3D 尺寸 ▶"}
+                    </button>
+                    <button
+                      type="button"
+                      className="btn btn-outline btn-sm"
+                      aria-expanded={fleetExpanded}
+                      onClick={() => setFleetExpanded((v) => !v)}
+                    >
+                      {fleetExpanded
+                        ? locale === "en"
+                          ? "Compact ↑"
+                          : "精簡 ↑"
+                        : locale === "en"
+                          ? "More ↓"
+                          : "詳情 ↓"}
+                    </button>
+                  </div>
+                </div>
+
+                {!fleetExpanded ? (
+                  <div className="fleet-compact-strip">
+                    {ROBOTS.map((robot) => {
+                      const isDeveloping = robot.status === "developing";
+                      return (
+                        <div
+                          key={robot.id}
+                          className={`fl-surface fleet-mini-card ${isDeveloping ? "developing" : ""}`}
+                        >
+                          <div className="fl-overlay" aria-hidden="true" />
+                          <div className="fleet-mini-thumb">
+                            <img src={robot.image} alt={robot.imageAlt[locale]} loading="lazy" />
+                          </div>
+                          <div className="fleet-mini-info">
+                            <div className="fleet-mini-top">
+                              <strong>{robot.name}</strong>
+                              <span className="mono fleet-mini-h">{ROBOT_HEIGHT_BADGE[robot.id]}</span>
+                            </div>
+                            <span className="mono fleet-mini-price">
+                              {isDeveloping
+                                ? locale === "en"
+                                  ? "● Developing"
+                                  : "● 開發中"
+                                : locale === "en"
+                                  ? "Ready"
+                                  : "供應中"}
+                            </span>
+                            <div className="fleet-mini-actions">
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-xs"
+                                onClick={() => openMujocoTab(toSimRobotId(robot.id))}
+                              >
+                                3D
+                              </button>
+                              <button
+                                type="button"
+                                className="btn btn-outline btn-xs"
+                                onClick={() => setActiveSpecRobot(robot)}
+                              >
+                                {locale === "en" ? "Specs" : "規格"}
+                              </button>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <div className="fleet-grid">
+                    {ROBOTS.map((robot, idx) => {
+                      const isDeveloping = robot.status === "developing";
+                      const selectedQty = quantities[robot.id] || 0;
+                      const isSelected = !isDeveloping && selectedQty > 0;
+                      return (
+                        <article
+                          key={robot.id}
+                          className={`fl-surface fleet-card reveal-card ${isSelected ? "selected" : ""} ${isDeveloping ? "developing" : ""}`}
+                        >
+                          <div className="fl-overlay" aria-hidden="true" />
+                          <div className="fleet-media">
+                            <img src={robot.image} alt={robot.imageAlt[locale]} loading="lazy" />
+                            <span className="fleet-index mono">
+                              0{idx + 1} · {ROBOT_HEIGHT_BADGE[robot.id]}
+                            </span>
+                            {isDeveloping && (
+                              <span className="fleet-status-badge mono">
+                                <span className="dev-pulse-dot" aria-hidden="true" />
+                                {locale === "en" ? "Developing" : "開發中"}
+                              </span>
+                            )}
+                          </div>
+
+                          <div className="fleet-body">
+                            <h3 className="fleet-name">
+                              {locale === "en" ? robot.name : robot.zhName}
+                            </h3>
+                            <p className="fleet-meta">
+                              {robot.idealFor.map((t) => t[locale]).join(" · ")}
+                            </p>
+
+                            <div className="fleet-footer">
+                              <span className={`fleet-price mono ${isDeveloping ? "fleet-price-dev" : ""}`}>
+                                {isDeveloping
+                                  ? locale === "en"
+                                    ? "Developing"
+                                    : "開發中"
+                                  : locale === "en"
+                                    ? "Custom Quote"
+                                    : "度身報價"}
+                              </span>
+                              <div className="fleet-btns">
+                                <button
+                                  type="button"
+                                  className="btn btn-outline btn-sm"
+                                  onClick={() => openMujocoTab(toSimRobotId(robot.id))}
+                                >
+                                  3D
+                                </button>
+                                <button
+                                  type="button"
+                                  className="btn btn-outline btn-sm"
+                                  onClick={() => setActiveSpecRobot(robot)}
+                                >
+                                  {locale === "en" ? "Specs" : "規格"}
+                                </button>
+                                {isDeveloping ? (
+                                  <button
+                                    type="button"
+                                    className="btn btn-dark btn-sm"
+                                    onClick={() => {
+                                      setPupperWaitlist(true);
+                                      setBookingStep(3);
+                                      openShowcaseSection("book");
+                                    }}
+                                  >
+                                    {locale === "en" ? "Waitlist ↗" : "查詢 ↗"}
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    className={`btn btn-sm ${isSelected ? "btn-primary" : "btn-dark"}`}
+                                    onClick={() => {
+                                      toggleRobotInEstimator(robot.id);
+                                      openShowcaseSection("book");
+                                    }}
+                                  >
+                                    {isSelected
+                                      ? locale === "en"
+                                        ? `Added (${selectedQty})`
+                                        : `已選 (${selectedQty})`
+                                      : locale === "en"
+                                        ? "+ Select"
+                                        : "+ 選擇"}
+                                  </button>
+                                )}
+                              </div>
+                            </div>
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            </section>
+
+            {/* 5. Minimal FAQ */}
+            <section id="faq" className="section">
+              <div className="container">
+                <div className="section-top" style={{ marginBottom: "20px" }}>
+                  <h2 className="section-title">{locale === "en" ? "FAQ" : "常見問題"}</h2>
+                </div>
+
+                <div className="faq-list">
+                  {FAQS.map((faq, idx) => (
+                    <details key={idx} className="faq-item">
+                      <summary>
+                        <span>{faq.question[locale]}</span>
+                        <span className="faq-plus" aria-hidden="true">
+                          +
+                        </span>
+                      </summary>
+                      <p className="faq-body">{faq.answer[locale]}</p>
+                    </details>
+                  ))}
+                </div>
+              </div>
+            </section>
+          </>
+        )}
+      </main>
+
+      <footer className="site-footer">
+        <div className="container footer-inner mono">
+          <span>© 2026 Robo-Hire · Hong Kong</span>
+          <div style={{ display: "inline-flex", gap: "16px", flexWrap: "wrap" }}>
+            <a href="/llms.txt">llms.txt</a>
+            <a href="/sitemap.xml">sitemap.xml</a>
+            <a href="/robots.txt">robots.txt</a>
+          </div>
+        </div>
+      </footer>
+
+      <RobotSpecDialog
+        robot={activeSpecRobot}
+        locale={locale}
+        isSelected={activeSpecRobot ? (quantities[activeSpecRobot.id] || 0) > 0 : false}
+        onClose={() => setActiveSpecRobot(null)}
+        onToggleSelect={(id) => toggleRobotInEstimator(id)}
+      />
+
+      <LocalAiAssistant
+        locale={locale}
+        onOpenSim={(r) => openMujocoTab(r)}
+        onOpenEvents={openEventsTab}
+        onApplyQuote={(patch) => {
+          if (patch.quantities) {
+            setQuantities((prev) => ({ ...prev, ...patch.quantities }));
+          }
+          if (patch.tier) {
+            handleTierSwitch(patch.tier);
+          }
+          if (patch.addons) {
+            setSelectedAddons((prev) => ({ ...prev, ...patch.addons }));
+          }
+          if (patch.note) {
+            setPupperWaitlist(patch.note.includes("Pupper"));
+            setNotes((prev) => (prev.includes(patch.note!) ? prev : `${prev ? `${prev}\n` : ""}${patch.note}`));
+          }
+          setBookingStep(patch.note ? 3 : 0);
+          openShowcaseSection("book");
+        }}
+      />
+    </>
+  );
+}
