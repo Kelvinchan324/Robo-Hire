@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { EventCategory, Locale, PAST_EVENTS, ROBOTS } from "@/config/site";
 
 interface PastEventsTabProps {
@@ -32,6 +32,107 @@ export function PastEventsTab({
   onOpenEvents,
 }: PastEventsTabProps) {
   const [filter, setFilter] = useState<FilterId>("all");
+  const [dragging, setDragging] = useState(false);
+  const viewportRef = useRef<HTMLDivElement | null>(null);
+  const dragStateRef = useRef({
+    active: false,
+    hovered: false,
+    startX: 0,
+    startScrollLeft: 0,
+    moved: false,
+  });
+
+  // Smooth infinite auto-scroll with seamless wrap; pauses on hover/drag
+  useEffect(() => {
+    if (!embedded) return;
+    const el = viewportRef.current;
+    if (!el) return;
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
+    let rafId = 0;
+    let lastTime = performance.now();
+    let carry = 0;
+
+    const tick = (now: number) => {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      if (!dragStateRef.current.active && !dragStateRef.current.hovered) {
+        const half = el.scrollWidth / 2;
+        if (half > 0) {
+          carry += 44 * dt; // ~44px/sec smooth glide
+          if (carry >= 1) {
+            const step = Math.floor(carry);
+            carry -= step;
+            let next = el.scrollLeft + step;
+            if (next >= half) next -= half;
+            el.scrollLeft = next;
+          }
+        }
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(rafId);
+  }, [embedded]);
+
+  const onMarqueePointerDown = (e: PointerEvent<HTMLDivElement>) => {
+    if (e.button !== 0 && e.pointerType === "mouse") return;
+    const el = viewportRef.current;
+    if (!el) return;
+    const half = el.scrollWidth / 2;
+    if (half > 0 && el.scrollLeft < 2) {
+      el.scrollLeft += half;
+    }
+    dragStateRef.current.active = true;
+    dragStateRef.current.startX = e.clientX;
+    dragStateRef.current.startScrollLeft = el.scrollLeft;
+    dragStateRef.current.moved = false;
+    setDragging(true);
+    try {
+      el.setPointerCapture(e.pointerId);
+    } catch {
+      // Ignore if pointer capture is unsupported
+    }
+  };
+
+  const onMarqueePointerMove = (e: PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    const el = viewportRef.current;
+    if (!el) return;
+    const dx = e.clientX - dragStateRef.current.startX;
+    if (Math.abs(dx) > 6) {
+      dragStateRef.current.moved = true;
+    }
+    const half = el.scrollWidth / 2;
+    let next = dragStateRef.current.startScrollLeft - dx;
+    if (half > 0) {
+      if (next < 0) {
+        next += half;
+        dragStateRef.current.startScrollLeft += half;
+      } else if (next >= half) {
+        next -= half;
+        dragStateRef.current.startScrollLeft -= half;
+      }
+    }
+    el.scrollLeft = next;
+  };
+
+  const onMarqueePointerEnd = (e: PointerEvent<HTMLDivElement>) => {
+    if (!dragStateRef.current.active) return;
+    dragStateRef.current.active = false;
+    setDragging(false);
+    const el = viewportRef.current;
+    if (el) {
+      try {
+        el.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore
+      }
+    }
+  };
 
   // Always ordered strictly newest -> oldest
   const sortedEvents = useMemo(() => {
@@ -61,9 +162,7 @@ export function PastEventsTab({
             <div className="events-heading-stack">
               <span className="events-kicker mono">
                 <span className="events-kicker-dot" aria-hidden="true" />
-                {locale === "en"
-                  ? `LIVE IN HONG KONG · ${String(PAST_EVENTS.length).padStart(2, "0")} SHOWCASES`
-                  : `香港現場實錄 · ${String(PAST_EVENTS.length).padStart(2, "0")} 場活動`}
+                {locale === "en" ? "LIVE IN HONG KONG" : "香港現場實錄"}
               </span>
               <h2 className="events-eye-title">
                 {locale === "en" ? (
@@ -86,13 +185,21 @@ export function PastEventsTab({
         </div>
 
         <div
-          className="events-marquee-viewport"
-          aria-label={locale === "en" ? "Past events photo gallery" : "過往活動相片廊"}
+          ref={viewportRef}
+          className={`events-marquee-viewport ${dragging ? "dragging" : ""}`}
+          aria-label={locale === "en" ? "Past events photo gallery — drag to explore" : "過往活動相片廊 — 可拖曳瀏覽"}
+          onPointerDown={onMarqueePointerDown}
+          onPointerMove={onMarqueePointerMove}
+          onPointerUp={onMarqueePointerEnd}
+          onPointerCancel={onMarqueePointerEnd}
+          onMouseEnter={() => {
+            dragStateRef.current.hovered = true;
+          }}
+          onMouseLeave={() => {
+            dragStateRef.current.hovered = false;
+          }}
         >
-          <div
-            className="events-marquee-track"
-            style={{ animationDuration: `${Math.max(30, homePhotoLoop.length * 4)}s` }}
-          >
+          <div className="events-marquee-track">
             {homePhotoLoop.map((ev, idx) => {
               const isDup = idx >= homePhotoLoop.length / 2;
               return (
@@ -102,7 +209,15 @@ export function PastEventsTab({
                   className="event-photo-card"
                   aria-hidden={isDup || undefined}
                   tabIndex={isDup ? -1 : undefined}
-                  onClick={() => onOpenEvents?.()}
+                  draggable={false}
+                  onDragStart={(e) => e.preventDefault()}
+                  onClick={() => {
+                    if (dragStateRef.current.moved) {
+                      dragStateRef.current.moved = false;
+                      return;
+                    }
+                    onOpenEvents?.();
+                  }}
                 >
                   <div
                     className={`event-media event-photo-stage ${ev.gallery ? "photo-diptych" : ev.isPhoto ? "photo-single" : ""}`}

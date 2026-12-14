@@ -2785,10 +2785,29 @@ dialog.spec-dialog::backdrop {
 .events-marquee-viewport {
   position: relative;
   width: 100%;
-  overflow: hidden;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  cursor: grab;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
   padding: 8px 0 16px;
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
   mask-image: linear-gradient(90deg, transparent 0%, #000 5%, #000 95%, transparent 100%);
+}
+
+.events-marquee-viewport::-webkit-scrollbar {
+  display: none;
+}
+
+.events-marquee-viewport.dragging {
+  cursor: grabbing;
+}
+
+.events-marquee-viewport.dragging .event-photo-card {
+  cursor: grabbing;
 }
 
 .events-marquee-track {
@@ -2796,13 +2815,7 @@ dialog.spec-dialog::backdrop {
   align-items: stretch;
   gap: 20px;
   width: max-content;
-  animation: events-marquee 38s linear infinite;
-  will-change: transform;
-}
-
-.events-marquee-viewport:hover .events-marquee-track,
-.events-marquee-viewport:focus-within .events-marquee-track {
-  animation-play-state: paused;
+  padding-inline: 16px;
 }
 
 .event-card-slide {

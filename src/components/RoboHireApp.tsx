@@ -854,9 +854,23 @@ export function RoboHireApp() {
             <section id="book" className="section">
               <div className="container">
                 <div className="section-top rent-header-row">
-                  <h2 className="section-title">
-                    {locale === "en" ? "Rent a Robot" : "租借機械人"}
-                  </h2>
+                  <div className="events-heading-stack">
+                    <span className="events-kicker mono">
+                      <span className="events-kicker-dot" aria-hidden="true" />
+                      {locale === "en" ? "CUSTOM HKD QUOTE" : "度身港幣報價"}
+                    </span>
+                    <h2 className="events-eye-title">
+                      {locale === "en" ? (
+                        <>
+                          RENT <span className="events-eye-accent">A ROBOT</span>
+                        </>
+                      ) : (
+                        <>
+                          租借<span className="events-eye-accent">機械人</span>
+                        </>
+                      )}
+                    </h2>
+                  </div>
                   <span className="mono rent-step-counter">
                     {locale === "en" ? `STEP 0${bookingStep + 1} / 04` : `步驟 0${bookingStep + 1} / 04`}
                   </span>
@@ -1347,8 +1361,24 @@ export function RoboHireApp() {
             {/* 4. Compact Fleet Section (Small Strip by Default, Expandable) */}
             <section id="fleet" className="section fleet-compact-section">
               <div className="container">
-                <div className="section-top" style={{ marginBottom: "20px" }}>
-                  <h2 className="section-title">{locale === "en" ? "Fleet" : "機械人"}</h2>
+                <div className="section-top" style={{ marginBottom: "22px" }}>
+                  <div className="events-heading-stack">
+                    <span className="events-kicker mono">
+                      <span className="events-kicker-dot" aria-hidden="true" />
+                      {locale === "en" ? "READY FOR DEPLOYMENT" : "隨時出動"}
+                    </span>
+                    <h2 className="events-eye-title">
+                      {locale === "en" ? (
+                        <>
+                          OUR <span className="events-eye-accent">FLEET</span>
+                        </>
+                      ) : (
+                        <>
+                          機械人<span className="events-eye-accent">陣容</span>
+                        </>
+                      )}
+                    </h2>
+                  </div>
                   <div style={{ display: "inline-flex", gap: "8px", alignItems: "center" }}>
                     <button
                       type="button"
@@ -1524,8 +1554,24 @@ export function RoboHireApp() {
             {/* 5. Minimal FAQ */}
             <section id="faq" className="section">
               <div className="container">
-                <div className="section-top" style={{ marginBottom: "20px" }}>
-                  <h2 className="section-title">{locale === "en" ? "FAQ" : "常見問題"}</h2>
+                <div className="section-top" style={{ marginBottom: "22px" }}>
+                  <div className="events-heading-stack">
+                    <span className="events-kicker mono">
+                      <span className="events-kicker-dot" aria-hidden="true" />
+                      {locale === "en" ? "BEFORE YOU BOOK" : "預訂須知"}
+                    </span>
+                    <h2 className="events-eye-title">
+                      {locale === "en" ? (
+                        <>
+                          COMMON <span className="events-eye-accent">QUESTIONS</span>
+                        </>
+                      ) : (
+                        <>
+                          常見<span className="events-eye-accent">問題</span>
+                        </>
+                      )}
+                    </h2>
+                  </div>
                 </div>
 
                 <div className="faq-list">
