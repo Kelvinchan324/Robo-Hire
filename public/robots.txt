@@ -1,4 +1,4 @@
-# Robo-Hire robots.txt — Welcoming Search Engines and AI Assistants
+# AIRB — Applied Intelligent Robotics Base robots.txt — Welcoming Search Engines and AI Assistants
 
 User-agent: *
 Allow: /
@@ -33,6 +33,5 @@ Allow: /
 User-agent: Google-Extended
 Allow: /
 
-# Update domain in src/config/site.ts and below after deploying to Netlify
-Sitemap: https://robo-hire.hk/sitemap.xml
-# AI Agent Discovery File: https://robo-hire.hk/llms.txt
+Sitemap: https://airb.hk/sitemap.xml
+# AI Agent Discovery File: https://airb.hk/llms.txt

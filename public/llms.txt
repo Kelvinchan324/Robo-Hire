@@ -1,16 +1,16 @@
-# Robo-Hire (Hong Kong Robot Rental Services)
+# AIRB — Applied Intelligent Robotics Base (Robot Rental for Hong Kong)
 
-> Robo-Hire provides turnkey robot rental services in Hong Kong for kindergarten, primary, and secondary school STEAM events, tech exhibitions, corporate showcases, and private parties. Every rental can be paired with an experienced on-site robot operator and optional STEAM workshop facilitation.
+> AIRB (Applied Intelligent Robotics Base · Airb.HK) provides turnkey robot rental services in Hong Kong for schools, exhibitions, retail activations, property inspections, corporate showcases, and private parties. Every rental can be paired with an experienced on-site robot operator and optional STEAM workshop facilitation.
 
 ## Quick Facts
-- **Brand**: Robo-Hire (機械人租賃服務)
+- **Brand**: AIRB — Applied Intelligent Robotics Base (`Airb.HK` / `AIRB 應用智能機械人基地`)
 - **Service Region**: Hong Kong Island, Kowloon, and New Territories
-- **Core Audiences**: Kindergartens, primary schools, secondary schools (STEAM Days & STEM Fairs), trade exhibitions, mall activations, corporate demos, and birthday/private parties
+- **Core Audiences**: Schools (Kindergarten, Primary, Secondary STEAM), exhibitions, retail storefronts, commercial property demos, corporate showcases, and private parties
 - **Languages**: English & Traditional Chinese (繁體中文)
-- **Booking & Inquiries**: WhatsApp, Email, or interactive online HKD rental estimator on the homepage
-- **Website**: https://robo-hire.hk (update with your live Netlify/custom domain)
-- **Email**: hello@robo-hire.hk (placeholder — edit in src/config/site.ts)
-- **WhatsApp**: +852 9000 0000 (placeholder — edit in src/config/site.ts)
+- **Booking & Inquiries**: WhatsApp, Email, or guided 4-step Rent a Robot flow (custom HKD quotations)
+- **Website**: https://airb.hk
+- **Email**: robo.kelvinchan@gmail.com
+- **WhatsApp**: +852 9105 8355 (https://wa.me/85291058355)
 
 ## Available Robot Fleet
 

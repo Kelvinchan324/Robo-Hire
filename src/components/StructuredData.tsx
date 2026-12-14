@@ -9,14 +9,14 @@ export function StructuredData() {
       {
         "@type": "Organization",
         "@id": `${baseUrl}/#organization`,
-        name: SITE_CONFIG.brandName,
-        alternateName: SITE_CONFIG.brandNameZh,
+        name: SITE_CONFIG.brandFullName,
+        alternateName: ["AIRB", "Airb.HK", "Robo-Hire", SITE_CONFIG.brandNameZh],
         url: baseUrl,
-        logo: `${baseUrl}/images/robo-hire-logo.jpg`,
+        logo: `${baseUrl}/images/airb-logo-light.svg`,
         email: SITE_CONFIG.email,
         telephone: SITE_CONFIG.whatsappDisplay,
         description:
-          "Hong Kong robot rental service providing Unitree Go2 Pro, Microduck Replica, Aloha Mini, and Pupper V3 (in development) for kindergarten, primary, and secondary school STEAM events, tech exhibitions, and private parties.",
+          "AIRB — Applied Intelligent Robotics Base (Airb.HK) provides turnkey robot rental in Hong Kong featuring Unitree Go2 Pro, Microduck Replica, Aloha Mini, SO-101 Robot Arm, and Pupper V3 (in development).",
         areaServed: {
           "@type": "Place",
           name: "Hong Kong",
@@ -32,12 +32,11 @@ export function StructuredData() {
       {
         "@type": "LocalBusiness",
         "@id": `${baseUrl}/#localbusiness`,
-        name: SITE_CONFIG.brandName,
-        image: `${baseUrl}/images/robo-hire-logo.jpg`,
+        name: SITE_CONFIG.brandFullName,
+        image: `${baseUrl}/images/airb-logo-light.svg`,
         url: baseUrl,
         telephone: SITE_CONFIG.whatsappDisplay,
         email: SITE_CONFIG.email,
-        priceRange: "HK$2,200 - HK$7,400+",
         address: {
           "@type": "PostalAddress",
           addressLocality: "Hong Kong",
@@ -49,18 +48,18 @@ export function StructuredData() {
       {
         "@type": "Service",
         "@id": `${baseUrl}/#service`,
-        name: "Robot Rental Services for School STEAM Events, Exhibitions & Parties",
+        name: "Robot Rental for Hong Kong by AIRB — Applied Intelligent Robotics Base",
         provider: { "@id": `${baseUrl}/#organization` },
         serviceType: "Robotics Equipment Rental & On-Site Demonstration",
         areaServed: { "@type": "Place", name: "Hong Kong" },
         audience: {
           "@type": "Audience",
           audienceType:
-            "Kindergartens, Primary Schools, Secondary Schools, Exhibition Organizers, Event Planners, Private Parties",
+            "Schools, Exhibitions, Commercial Properties, Retail Brands, Corporate Events, Private Parties",
         },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: "Robo-Hire Robot Fleet Catalog",
+          name: "AIRB Robot Fleet Catalog",
           itemListElement: ROBOTS.map((robot, index) => ({
             "@type": "ListItem",
             position: index + 1,

@@ -402,7 +402,7 @@ export function RoboHireApp() {
         : startDate;
 
     return [
-      `[Robo-Hire]${refCode ? ` #${refCode}` : ""}`,
+      `[AIRB]${refCode ? ` #${refCode}` : ""}`,
       `${evObj ? evObj[locale] : eventType} · ${tierObj.name[locale]} · ${dateRange}`,
       robotSummary,
       pupperWaitlist ? "- Pupper V3 (Developing · Waitlist)" : null,
@@ -431,7 +431,7 @@ export function RoboHireApp() {
   )}`;
 
   const mailtoHref = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(
-    `Robo-Hire Inquiry${organization ? ` - ${organization}` : ""}`
+    `AIRB Robot Rental Inquiry${organization ? ` - ${organization}` : ""}`
   )}&body=${encodeURIComponent(buildSummaryText(submittedRef || undefined))}`;
 
   const handleCopySummary = async () => {
@@ -511,15 +511,15 @@ export function RoboHireApp() {
           <a
             href="#top"
             className="brand-link"
-            aria-label="Robo-Hire Home"
+            aria-label="AIRB — Applied Intelligent Robotics Base Home"
             onClick={(e) => {
               e.preventDefault();
               openShowcaseSection("top");
             }}
           >
-            <RoboHireMark size={34} />
-            <RoboHireWordmark height={17} />
-            <span className="visually-hidden">ROBO-HIRE</span>
+            <RoboHireMark size={36} />
+            <RoboHireWordmark height={18} />
+            <span className="visually-hidden">AIRB — Applied Intelligent Robotics Base</span>
           </a>
 
           <div className="page-tabs" role="tablist" aria-label={locale === "en" ? "Page views" : "頁面分頁"}>
@@ -703,9 +703,11 @@ export function RoboHireApp() {
 
               <div className="hero-stage-overlay">
                 <div className="hero-editorial-row">
-                  <h1 className="hero-display-word">ROBO-HIRE</h1>
+                  <h1 className="hero-display-word">AIRB</h1>
                   <p className="hero-kicker-block">
-                    {locale === "en" ? "ROBOT RENTAL FOR HONG KONG" : "香港機械人租賃"}
+                    {locale === "en"
+                      ? "APPLIED INTELLIGENT ROBOTICS BASE · ROBOT RENTAL FOR HONG KONG"
+                      : "應用智能機械人基地 · 香港機械人租賃"}
                   </p>
                 </div>
 
@@ -1547,8 +1549,12 @@ export function RoboHireApp() {
 
       <footer className="site-footer">
         <div className="container footer-inner mono">
-          <span>© 2026 Robo-Hire · Hong Kong</span>
-          <div style={{ display: "inline-flex", gap: "16px", flexWrap: "wrap" }}>
+          <span>© 2026 AIRB — Applied Intelligent Robotics Base · Hong Kong</span>
+          <div style={{ display: "inline-flex", gap: "16px", flexWrap: "wrap", alignItems: "center" }}>
+            <a href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`} target="_blank" rel="noopener noreferrer">
+              {SITE_CONFIG.whatsappDisplay}
+            </a>
+            <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
             <a href="/llms.txt">llms.txt</a>
             <a href="/sitemap.xml">sitemap.xml</a>
             <a href="/robots.txt">robots.txt</a>

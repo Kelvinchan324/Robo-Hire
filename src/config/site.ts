@@ -56,13 +56,13 @@ export interface FaqItem {
 }
 
 export const SITE_CONFIG = {
-  brandName: "Robo-Hire",
-  brandNameZh: "Robo-Hire 機械人租賃",
-  // Update these placeholders before deploying to Netlify:
-  domain: "https://robo-hire.hk",
-  whatsappNumber: "85290000000", // Digits only with country code (e.g. 85291234567)
-  whatsappDisplay: "+852 9000 0000",
-  email: "hello@robo-hire.hk",
+  brandName: "AIRB",
+  brandFullName: "AIRB — Applied Intelligent Robotics Base",
+  brandNameZh: "AIRB 應用智能機械人基地",
+  domain: "https://airb.hk",
+  whatsappNumber: "85291058355",
+  whatsappDisplay: "+852 9105 8355",
+  email: "robo.kelvinchan@gmail.com",
   location: {
     en: "Hong Kong (HK Island · Kowloon · New Territories)",
     zh: "香港（港島 · 九龍 · 新界全區配送）",
@@ -70,8 +70,8 @@ export const SITE_CONFIG = {
   currency: "HKD",
   currencySymbol: "HK$",
   ratesDisclaimer: {
-    en: "Indicative HKD rates (editable in src/config/site.ts). Formal school & corporate quotations available upon inquiry.",
-    zh: "以上為參考港幣報價（可於 src/config/site.ts 隨時修改）。歡迎學校及企業索取正式報價單。",
+    en: "Custom HKD quotations tailored to your robot lineup, venue, and support needs.",
+    zh: "所有項目均按機械人組合、場地及支援需求提供度身港幣報價單。",
   },
 } as const;
 
