@@ -715,7 +715,7 @@ export const PAST_EVENTS: PastEventItem[] = [
           en: "Unitree Go2 robot dog in a red lion dance costume at Kiangsu and Chekiang Nursery",
           zh: "蘇浙幼兒園新春活動中換上醒獅裝的 Unitree Go2 機械狗",
         },
-        objectPosition: "center 78%",
+        objectPosition: "center center",
       },
       {
         src: "/images/events/kns-so101-arm-booth-blurred.png",

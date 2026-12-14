@@ -10,6 +10,7 @@ import {
   SITE_CONFIG,
 } from "@/config/site";
 import { SimRobotId } from "@/components/UnitreeGo2MujocoSim";
+import { RoboHireMark } from "@/components/RoboHireMark";
 
 interface AssistantAction {
   label: string;
@@ -396,7 +397,7 @@ export function LocalAiAssistant({
         >
           <header className="ai-panel-head">
             <div className="ai-head-title">
-              <span className="ai-live-dot" aria-hidden="true" />
+              <RoboHireMark size={22} />
               <strong>{locale === "en" ? "ROBO-HIRE AI" : "ROBO-HIRE AI"}</strong>
               <span className="ai-local-tag mono">{locale === "en" ? "Local" : "本地"}</span>
             </div>
@@ -480,7 +481,7 @@ export function LocalAiAssistant({
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
       >
-        <span className="ai-live-dot" aria-hidden="true" />
+        <RoboHireMark size={22} />
         <span>{locale === "en" ? "Ask AI" : "AI 查詢"}</span>
       </button>
     </div>

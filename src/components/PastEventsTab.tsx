@@ -57,8 +57,26 @@ export function PastEventsTab({
     return (
       <section id="past-events-home" className="section events-home-section">
         <div className="container">
-          <div className="events-tab-head" style={{ marginBottom: "18px" }}>
-            <h2 className="section-title">{locale === "en" ? "Events" : "過往活動"}</h2>
+          <div className="events-tab-head" style={{ marginBottom: "22px" }}>
+            <div className="events-heading-stack">
+              <span className="events-kicker mono">
+                <span className="events-kicker-dot" aria-hidden="true" />
+                {locale === "en"
+                  ? `LIVE IN HONG KONG · ${String(PAST_EVENTS.length).padStart(2, "0")} SHOWCASES`
+                  : `香港現場實錄 · ${String(PAST_EVENTS.length).padStart(2, "0")} 場活動`}
+              </span>
+              <h2 className="events-eye-title">
+                {locale === "en" ? (
+                  <>
+                    ROBOTS <span className="events-eye-accent">IN ACTION</span>
+                  </>
+                ) : (
+                  <>
+                    機械人<span className="events-eye-accent">實戰現場</span>
+                  </>
+                )}
+              </h2>
+            </div>
             {onOpenEvents && (
               <button type="button" className="btn btn-outline btn-sm" onClick={onOpenEvents}>
                 {locale === "en" ? "All Events ↗" : "全部活動詳情 ↗"}
@@ -138,11 +156,22 @@ export function PastEventsTab({
     <section id="past-events" className="events-tab-section">
       <div className="container">
         <div className="events-tab-head">
-          <div className="events-title-wrap">
-            <h1 className="events-tab-title">{locale === "en" ? "Events" : "過往活動"}</h1>
-            <span className="mono events-order-tag">
-              {locale === "en" ? "NEWEST → OLDEST" : "由新至舊"}
+          <div className="events-heading-stack">
+            <span className="events-kicker mono">
+              <span className="events-kicker-dot" aria-hidden="true" />
+              {locale === "en" ? "HONG KONG FIELD ARCHIVE · NEWEST → OLDEST" : "香港實戰檔案 · 由新至舊"}
             </span>
+            <h1 className="events-eye-title events-eye-title-lg">
+              {locale === "en" ? (
+                <>
+                  ROBOTS <span className="events-eye-accent">IN ACTION</span>
+                </>
+              ) : (
+                <>
+                  機械人<span className="events-eye-accent">實戰現場</span>
+                </>
+              )}
+            </h1>
           </div>
 
           <div

@@ -1782,6 +1782,48 @@ dialog.spec-dialog::backdrop {
   line-height: 1.1;
 }
 
+.events-heading-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.events-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+}
+
+.events-kicker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--rh-accent, #e31b23);
+  box-shadow: 0 0 0 3px rgba(227, 27, 35, 0.16);
+}
+
+.events-eye-title {
+  margin: 0;
+  font-size: clamp(1.9rem, 3.4vw, 2.85rem);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.02;
+  color: var(--ink);
+}
+
+.events-eye-title-lg {
+  font-size: clamp(2.1rem, 4vw, 3.2rem);
+}
+
+.events-eye-accent {
+  color: var(--rh-accent, #e31b23);
+}
+
 .events-filter-bar {
   display: inline-flex;
   flex-wrap: wrap;
