@@ -1182,6 +1182,11 @@ textarea {
   align-items: start;
 }
 
+.book-grid.book-grid-single {
+  grid-template-columns: minmax(0, 820px);
+  justify-content: center;
+}
+
 .book-panel {
   padding: 30px;
 }

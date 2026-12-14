@@ -527,6 +527,12 @@ export function RoboHireApp() {
   ];
 
   const hasSelection = selection.totalUnits > 0 || pupperWaitlist;
+  const isStep4Complete =
+    Boolean(submittedRef) ||
+    (contactName.trim().length > 0 &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) &&
+      phone.trim().replace(/\D/g, "").length >= 8);
+  const showSummary = bookingStep === 3 && isStep4Complete;
 
   return (
     <>
@@ -953,7 +959,7 @@ export function RoboHireApp() {
                   })}
                 </div>
 
-                <div className="book-grid">
+                <div className={`book-grid ${showSummary ? "" : "book-grid-single"}`}>
                   <div className="fl-surface book-panel">
                     <div className="fl-overlay" aria-hidden="true" />
 
@@ -1363,7 +1369,7 @@ export function RoboHireApp() {
 
                           <div className="field full">
                             <button type="submit" className="btn btn-primary">
-                              {locale === "en" ? "Create Ref" : "產生編號"}
+                              {locale === "en" ? "Confirm & Create Ref" : "確認並產生編號"}
                             </button>
                           </div>
                         </form>
@@ -1393,7 +1399,7 @@ export function RoboHireApp() {
                         >
                           {locale === "en" ? "Next →" : "下一步 →"}
                         </button>
-                      ) : (
+                      ) : showSummary ? (
                         <a
                           href={whatsappHref}
                           target="_blank"
@@ -1402,11 +1408,20 @@ export function RoboHireApp() {
                         >
                           WhatsApp ↗
                         </a>
+                      ) : (
+                        <button
+                          type="button"
+                          className="btn btn-dark btn-sm"
+                          onClick={() => formRef.current?.requestSubmit()}
+                        >
+                          {locale === "en" ? "View Summary →" : "查看摘要 →"}
+                        </button>
                       )}
                     </div>
                   </div>
 
-                  {/* Clean Custom-Quote Summary (Zero Default Pricing) */}
+                  {/* Clean Custom-Quote Summary — Revealed only after Step 04 info is filled */}
+                  {showSummary && (
                   <aside className="quote-card" aria-label={locale === "en" ? "Booking summary" : "預約摘要"}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                       <span
@@ -1512,6 +1527,7 @@ export function RoboHireApp() {
                       </button>
                     </div>
                   </aside>
+                  )}
                 </div>
               </div>
             </section>
