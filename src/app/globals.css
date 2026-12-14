@@ -1904,7 +1904,8 @@ dialog.spec-dialog::backdrop {
   background: #0d1526;
 }
 
-.event-media.photo-single img {
+.event-media.photo-single img,
+.event-media.photo-single video {
   position: absolute;
   inset: 0;
   width: 100%;

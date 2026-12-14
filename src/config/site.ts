@@ -525,6 +525,7 @@ export interface PastEventItem {
   audience: LocalizedText;
   robotsUsed: string[]; // RobotItem IDs
   image: string;
+  video?: string;
   imageObjectPosition?: string;
   isPhoto?: boolean;
   gallery?: Array<{ src: string; alt: LocalizedText; objectPosition?: string }>;
@@ -729,6 +730,30 @@ export const PAST_EVENTS: PastEventItem[] = [
     imageAlt: {
       en: "KNS school lion-dance robot dog performance and SO-101 robotic arm booth",
       zh: "蘇浙幼兒園醒獅機械狗表演及 SO-101 機械臂遊戲攤位",
+    },
+  },
+  {
+    id: "aloha-mini-dev-dec-2025",
+    category: "exhibition",
+    date: "2025 / 12",
+    sortKey: "2025-12",
+    district: { en: "Hong Kong · Robotics R&D Lab", zh: "香港 · 機械人研發實驗室" },
+    title: {
+      en: "Aloha Mini · Mobile Manipulation R&D",
+      zh: "Aloha Mini 移動雙臂研發測試",
+    },
+    summary: {
+      en: "Early mobile manipulation trials: omnidirectional base navigation, vertical lift, and bottle pick-and-place.",
+      zh: "Aloha Mini 早期研發實測：全向底盤移動、升降立柱及實時夾取水樽搬運測試。",
+    },
+    audience: { en: "AIRB Engineering Team", zh: "AIRB 工程研發團隊" },
+    robotsUsed: ["aloha-mini"],
+    image: "/images/aloha-mini.png",
+    video: "/images/events/aloha-mini-dev-dec-2025.mp4",
+    isPhoto: true,
+    imageAlt: {
+      en: "Aloha Mini mobile dual-arm robot performing omnidirectional navigation and water bottle pick-and-place during December 2025 development trials",
+      zh: "2025 年 12 月研發測試中的 Aloha Mini 移動雙臂機械人進行全向移動及夾取水樽示範",
     },
   },
 ];

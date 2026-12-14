@@ -107,7 +107,18 @@ export function PastEventsTab({
                   <div
                     className={`event-media event-photo-stage ${ev.gallery ? "photo-diptych" : ev.isPhoto ? "photo-single" : ""}`}
                   >
-                    {ev.gallery && ev.gallery.length > 0 ? (
+                    {ev.video ? (
+                      <video
+                        src={ev.video}
+                        poster={ev.image}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="metadata"
+                        aria-label={isDup ? undefined : ev.imageAlt[locale]}
+                      />
+                    ) : ev.gallery && ev.gallery.length > 0 ? (
                       <div className="event-photo-grid">
                         {ev.gallery.map((photo, pIdx) => (
                           <img
@@ -236,7 +247,19 @@ export function PastEventsTab({
                   <div
                     className={`event-media timeline-media ${ev.gallery ? "photo-diptych" : ev.isPhoto ? "photo-single" : ""}`}
                   >
-                    {ev.gallery && ev.gallery.length > 0 ? (
+                    {ev.video ? (
+                      <video
+                        src={ev.video}
+                        poster={ev.image}
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        controls
+                        preload="metadata"
+                        aria-label={ev.imageAlt[locale]}
+                      />
+                    ) : ev.gallery && ev.gallery.length > 0 ? (
                       <div className="event-photo-grid">
                         {ev.gallery.map((photo, pIdx) => (
                           <img
