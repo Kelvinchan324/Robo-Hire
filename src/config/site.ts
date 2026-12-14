@@ -388,8 +388,8 @@ export const ROBOTS: RobotItem[] = [
     },
     image: "/images/pupper-v3.png",
     imageAlt: {
-      en: "Pupper V3 compact blue open-source AI quadruped robot standing with expressive LCD eyes",
-      zh: "Pupper V3 淺藍色開源 AI 四足機械狗實物照片",
+      en: "Pupper V3 matte-black open-source AI quadruped robot standing with glowing blue LCD eyes",
+      zh: "Pupper V3 啞黑色開源 AI 四足機械狗實物照片",
     },
     ratesHkd: {
       "half-day": 0,
