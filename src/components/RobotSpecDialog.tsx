@@ -150,7 +150,7 @@ export function RobotSpecDialog({
                         rel="noopener noreferrer"
                         style={{ color: "var(--blue)", fontWeight: 600 }}
                       >
-                        pupper-v3-documentation.readthedocs.io ↗
+                        {robot.docsUrl.replace(/^https?:\/\//, "").replace(/\/$/, "")} ↗
                       </a>
                     </td>
                   </tr>

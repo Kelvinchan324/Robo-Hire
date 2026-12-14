@@ -40,6 +40,7 @@ function toSimRobotId(robotId: string): SimRobotId {
 
 const ROBOT_HEIGHT_BADGE: Record<string, string> = {
   "aloha-mini": "1.06m",
+  "open-duck-mini": "0.42m",
   "unitree-go2-pro": "0.40m",
   "so101-arm": "0.35m",
   "microduck-replica": "0.27m",
@@ -59,6 +60,7 @@ const KINETIC_ITEMS = [
   "SO-101 ARM",
   "MICRODUCK",
   "PUPPER V3",
+  "OPEN DUCK MINI",
   "HONG KONG ROBOTICS",
 ];
 
@@ -92,7 +94,10 @@ export function RoboHireApp() {
     "aloha-mini": 0,
     "so101-arm": 0,
   });
-  const [pupperWaitlist, setPupperWaitlist] = useState(false);
+  const [devWaitlist, setDevWaitlist] = useState<Record<string, boolean>>({
+    "pupper-v3": false,
+    "open-duck-mini": false,
+  });
   const [durationTier, setDurationTier] = useState<DurationTierId | "">("");
   const [startDate, setStartDate] = useState<string>("");
   const [endDate, setEndDate] = useState<string>("");
@@ -442,7 +447,9 @@ export function RoboHireApp() {
       `[ROBO-HIRE]${refCode ? ` #${refCode}` : ""}`,
       metaParts.length > 0 ? metaParts.join(" · ") : null,
       robotSummary,
-      pupperWaitlist ? "- Pupper V3 (Developing · Waitlist)" : null,
+      ...ROBOTS.filter((r) => r.status === "developing" && devWaitlist[r.id]).map(
+        (r) => `- ${r.name} (Developing · Waitlist)`
+      ),
       addonSummary,
       contactName ? `${locale === "en" ? "Name" : "聯絡人"}: ${contactName}` : null,
       organization ? `${locale === "en" ? "Org" : "機構"}: ${organization}` : null,
@@ -484,6 +491,7 @@ export function RoboHireApp() {
   const heroRobot = ROBOTS[heroRobotIdx];
 
   // Crisp one-word guidance per step with live compact status hint
+  const activeWaitlistRobots = ROBOTS.filter((r) => r.status === "developing" && devWaitlist[r.id]);
   const optionalAddonCount = selection.addonLines.filter((a) => !a.required).length;
   const wizardSteps = [
     {
@@ -494,7 +502,7 @@ export function RoboHireApp() {
       meta:
         selection.totalUnits > 0
           ? `${selection.totalUnits} ${locale === "en" ? "unit(s)" : "部"}`
-          : pupperWaitlist
+          : activeWaitlistRobots.length > 0
             ? locale === "en"
               ? "Waitlist"
               : "候補"
@@ -546,7 +554,7 @@ export function RoboHireApp() {
     },
   ];
 
-  const hasSelection = selection.totalUnits > 0 || pupperWaitlist;
+  const hasSelection = selection.totalUnits > 0 || activeWaitlistRobots.length > 0;
   const isStep4Complete =
     Boolean(submittedRef) ||
     (contactName.trim().length > 0 &&
@@ -761,7 +769,7 @@ export function RoboHireApp() {
                 onRobotChange={setSimRobot}
                 onBookRobot={(r) => {
                   if (r === "pupper") {
-                    setPupperWaitlist(true);
+                    setDevWaitlist((prev) => ({ ...prev, "pupper-v3": true }));
                     setBookingStep(3);
                   } else {
                     const key =
@@ -930,7 +938,7 @@ export function RoboHireApp() {
                       onClick={(e) => {
                         e.preventDefault();
                         if (heroRobot.status === "developing") {
-                          setPupperWaitlist(true);
+                          setDevWaitlist((prev) => ({ ...prev, [heroRobot.id]: true }));
                           setBookingStep(3);
                         } else {
                           setQuantities((prev) => ({
@@ -1058,7 +1066,7 @@ export function RoboHireApp() {
                           {ROBOTS.map((r) => {
                             const isDeveloping = r.status === "developing";
                             const qty = isDeveloping ? 0 : quantities[r.id] || 0;
-                            const isOn = isDeveloping ? pupperWaitlist : qty > 0;
+                            const isOn = isDeveloping ? Boolean(devWaitlist[r.id]) : qty > 0;
                             return (
                               <div
                                 key={r.id}
@@ -1117,7 +1125,9 @@ export function RoboHireApp() {
                                     aria-checked={isOn}
                                     className={`toggle-switch ${isOn ? "on" : ""}`}
                                     onClick={() => {
-                                      if (isDeveloping) setPupperWaitlist((v) => !v);
+                                      if (isDeveloping) {
+                                        setDevWaitlist((prev) => ({ ...prev, [r.id]: !prev[r.id] }));
+                                      }
                                       else toggleRobotInEstimator(r.id);
                                     }}
                                     aria-label={r.name}
@@ -1535,12 +1545,12 @@ export function RoboHireApp() {
                               <strong className="mono tabular">× {l.qty}</strong>
                             </div>
                           ))}
-                          {pupperWaitlist && (
-                            <div className="quote-line" style={{ color: "#b45309" }}>
-                              <span>Pupper V3</span>
+                          {activeWaitlistRobots.map((r) => (
+                            <div key={r.id} className="quote-line" style={{ color: "#b45309" }}>
+                              <span>{r.name}</span>
                               <span className="mono">{locale === "en" ? "Waitlist" : "早鳥"}</span>
                             </div>
-                          )}
+                          ))}
                         </>
                       )}
 
@@ -1776,7 +1786,7 @@ export function RoboHireApp() {
                                     type="button"
                                     className="btn btn-dark btn-sm"
                                     onClick={() => {
-                                      setPupperWaitlist(true);
+                                      setDevWaitlist((prev) => ({ ...prev, [robot.id]: true }));
                                       setBookingStep(3);
                                       openShowcaseSection("book");
                                     }}
@@ -1986,7 +1996,12 @@ export function RoboHireApp() {
             setSelectedAddons((prev) => ({ ...prev, ...patch.addons }));
           }
           if (patch.note) {
-            setPupperWaitlist(patch.note.includes("Pupper"));
+            if (patch.note.includes("Pupper")) {
+              setDevWaitlist((prev) => ({ ...prev, "pupper-v3": true }));
+            }
+            if (patch.note.includes("Open Duck")) {
+              setDevWaitlist((prev) => ({ ...prev, "open-duck-mini": true }));
+            }
             setNotes((prev) => (prev.includes(patch.note!) ? prev : `${prev ? `${prev}\n` : ""}${patch.note}`));
           }
           setBookingStep(patch.note ? 3 : 0);

@@ -447,6 +447,64 @@ export const ROBOTS: RobotItem[] = [
       zh: "現正於 Robo-Hire 香港實驗室開發中，歡迎透過預約表單登記學校先導體驗查詢。",
     },
   },
+  {
+    id: "open-duck-mini",
+    code: "UNIT-06 // R&D BIPEDAL",
+    name: "Open Duck Mini",
+    zhName: "Open Duck Mini 開源雙足機械鴨",
+    status: "developing",
+    docsUrl: "https://github.com/apirrone/open_duck_mini",
+    category: {
+      en: "Open-Source BDX-Style Bipedal · Developing",
+      zh: "開源 BDX 風格雙足機械人 · 開發中",
+    },
+    tagline: {
+      en: "Disney BDX-inspired 42 cm open-source bipedal walker powered by 14 Feetech STS3215 servos and onboard RL locomotion.",
+      zh: "靈感源自 BDX 的 42 厘米開源雙足步行機械人，配備 14 個 Feetech STS3215 舵機及機載強化學習步態。",
+    },
+    description: {
+      en: "Currently under active hardware build and MuJoCo Playground reinforcement-learning training at AIRB. Standing ~42 cm tall with 14 Feetech STS3215 serial-bus servos (5-DOF per leg + 4-DOF expressive neck/head), glowing LED eyes, BNO055 IMU, and Raspberry Pi Zero 2 W onboard ONNX policy inference.",
+      zh: "現正由 AIRB 團隊組裝及以 MuJoCo Playground 訓練強化學習步態。機身高約 42 厘米，採用 14 個 Feetech STS3215 總線舵機（每腿 5 自由度 + 4 自由度頸部與頭部）、發光雙眼、BNO055 IMU 及 Raspberry Pi Zero 2 W 實時推論。",
+    },
+    image: "/images/open-duck-mini.jpg",
+    isScenePhoto: true,
+    imageAlt: {
+      en: "Open Duck Mini v2 open-source bipedal robot with glowing eyes and articulated head",
+      zh: "Open Duck Mini v2 開源雙足機械鴨實物照片",
+    },
+    ratesHkd: {
+      "half-day": 0,
+      "full-day": 0,
+      "multi-day": 0,
+    },
+    idealFor: [
+      { en: "School STEAM & AI Demos", zh: "學校 STEAM 及 AI 示範" },
+      { en: "Exhibitions & Character Shows", zh: "展覽及互動角色表演" },
+      { en: "MuJoCo RL Workshops", zh: "MuJoCo 強化學習工作坊" },
+    ],
+    highlights: [
+      { en: "14× Feetech STS3215 serial-bus servos (10-DOF legs + 4-DOF head)", zh: "14 個 Feetech STS3215 舵機（雙腿 10 自由度 + 頭部 4 自由度）" },
+      { en: "Raspberry Pi Zero 2 W running onboard ONNX RL walking policies", zh: "Raspberry Pi Zero 2 W 機載實時運行 ONNX 強化學習步態" },
+      { en: "BNO055 IMU, foot contact microswitches & expressive glowing eyes", zh: "配備 BNO055 陀螺儀、足底接觸開關及生動發光雙眼" },
+    ],
+    telemetry: {
+      dof: "14 DOF",
+      runtime: "In Testing",
+      footprint: "42 cm tall",
+      safetyClass: { en: "In Development", zh: "開發測試中" },
+    },
+    specs: [
+      { label: { en: "Status", zh: "目前狀態" }, value: { en: "Developing — hardware assembly & MuJoCo Playground RL training in progress", zh: "開發中 — 團隊正進行硬件組裝及 MuJoCo Playground 強化學習訓練" } },
+      { label: { en: "Actuators", zh: "驅動關節" }, value: { en: "14× Feetech STS3215 7.4V serial-bus servos (5-DOF/leg + 4-DOF neck/head)", zh: "14× Feetech STS3215 7.4V 總線舵機（每腿 5 自由度 + 4 自由度頸頭）" } },
+      { label: { en: "Compute", zh: "運算核心" }, value: { en: "Raspberry Pi Zero 2 W (onboard ONNX reinforcement-learning policies)", zh: "Raspberry Pi Zero 2 W（機載運行 ONNX 強化學習步態模型）" } },
+      { label: { en: "Sensors", zh: "感測系統" }, value: { en: "BNO055 9-DOF IMU + 4× foot contact microswitches", zh: "BNO055 九軸 IMU + 4 個足底接觸感應開關" } },
+      { label: { en: "Height", zh: "機身高度" }, value: { en: "~42 cm tall (3D-printed PLA frame with TPU grip soles)", zh: "約 42 厘米高（3D 列印 PLA 機身配 TPU 防滑鞋底）" } },
+    ],
+    venueNote: {
+      en: "Currently in development at AIRB Hong Kong. Toggle waitlist in Rent a Robot to register early interest.",
+      zh: "現正於 AIRB 香港實驗室開發中，歡迎於預約表單登記早鳥查詢。",
+    },
+  },
 ];
 
 export const ADDONS: AddonItem[] = [

@@ -39,6 +39,10 @@
 
 ### 5. Pupper V3 — Open-Source AI Quadruped Robot (Developing)
 - **Status**: In Development (hardware assembly & RL locomotion tuning in progress; early-access STEAM pilot inquiries open)
+
+### 6. Open Duck Mini — Open-Source BDX-Style Bipedal Robot (Developing)
+- **Status**: In Development (14× Feetech STS3215 servos, Raspberry Pi Zero 2 W ONNX RL walking policies, ~42 cm tall; early-access inquiries open)
+- **Reference**: https://github.com/apirrone/open_duck_mini
 - **Category**: Open-Source AI & Reinforcement Learning Quadruped
 - **Best For**: Upcoming secondary school & university AI/RL robotics workshops, ROS 2 & MuJoCo MJX demos, voice-interactive booths
 - **Key Highlights**: 12× Steadywin GIM4305 brushless planetary actuators, 2× actuated ears, Raspberry Pi 5 (8GB), 4" expressive LCD face screen, 222° fisheye camera, mic & speaker, ~3 kg compact form factor
