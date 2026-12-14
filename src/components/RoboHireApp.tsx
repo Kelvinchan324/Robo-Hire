@@ -1768,16 +1768,110 @@ export function RoboHireApp() {
       </main>
 
       <footer className="site-footer">
-        <div className="container footer-inner mono">
-          <span>© 2026 ROBO-HIRE · AIRB — Applied Intelligent Robotics Base · Hong Kong</span>
-          <div style={{ display: "inline-flex", gap: "16px", flexWrap: "wrap", alignItems: "center" }}>
-            <a href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`} target="_blank" rel="noopener noreferrer">
-              {SITE_CONFIG.whatsappDisplay}
-            </a>
-            <a href={`mailto:${SITE_CONFIG.email}`}>{SITE_CONFIG.email}</a>
-            <a href="/llms.txt">llms.txt</a>
-            <a href="/sitemap.xml">sitemap.xml</a>
-            <a href="/robots.txt">robots.txt</a>
+        <div className="footer-accent-bar" aria-hidden="true" />
+        <div className="container">
+          <div className="footer-grid">
+            {/* Brand Column */}
+            <div className="footer-brand-col">
+              <a
+                href="#top"
+                className="footer-brand-lockup"
+                onClick={(e) => {
+                  e.preventDefault();
+                  openShowcaseSection("top");
+                }}
+              >
+                <RoboHireMark size={38} />
+                <RoboHireWordmark height={18} />
+              </a>
+              <p className="footer-parent-line">
+                {locale === "en"
+                  ? "AIRB — Applied Intelligent Robotics Base"
+                  : "AIRB 應用智能機械人基地"}
+              </p>
+              <div className="footer-region-pill mono">
+                <span className="events-kicker-dot" aria-hidden="true" />
+                <span>
+                  {locale === "en"
+                    ? "HONG KONG · HK ISLAND · KOWLOON · NT"
+                    : "香港全區 · 港島 · 九龍 · 新界"}
+                </span>
+              </div>
+            </div>
+
+            {/* Navigation Column */}
+            <div className="footer-nav-col">
+              <span className="footer-col-label mono">
+                {locale === "en" ? "EXPLORE" : "瀏覽"}
+              </span>
+              <nav className="footer-nav-links" aria-label={locale === "en" ? "Footer navigation" : "頁尾導覽"}>
+                <button type="button" onClick={() => openShowcaseSection("top")}>
+                  <span>{locale === "en" ? "Home" : "首頁"}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+                <button type="button" onClick={() => openMujocoTab()}>
+                  <span>{locale === "en" ? "3D Simulator" : "3D 模擬器"}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+                <button type="button" onClick={openEventsTab}>
+                  <span>{locale === "en" ? "Robots in Action" : "機械人實戰現場"}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+                <button type="button" onClick={() => openShowcaseSection("book")}>
+                  <span>{locale === "en" ? "Rent a Robot" : "租借機械人"}</span>
+                  <span aria-hidden="true">↗</span>
+                </button>
+              </nav>
+            </div>
+
+            {/* Direct Contact Column */}
+            <div className="footer-contact-col">
+              <span className="footer-col-label mono">
+                {locale === "en" ? "DIRECT CONTACT" : "即時聯絡"}
+              </span>
+              <div className="footer-contact-cards">
+                <a
+                  href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="footer-contact-card"
+                >
+                  <span className="footer-contact-icon whatsapp" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+                    </svg>
+                  </span>
+                  <span className="footer-contact-text">
+                    <span className="footer-contact-kicker mono">WhatsApp</span>
+                    <strong className="mono tabular">{SITE_CONFIG.whatsappDisplay}</strong>
+                  </span>
+                </a>
+
+                <a href={`mailto:${SITE_CONFIG.email}`} className="footer-contact-card">
+                  <span className="footer-contact-icon email" aria-hidden="true">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <rect x="2" y="4" width="20" height="16" rx="2" />
+                      <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+                    </svg>
+                  </span>
+                  <span className="footer-contact-text">
+                    <span className="footer-contact-kicker mono">Email</span>
+                    <strong className="mono">{SITE_CONFIG.email}</strong>
+                  </span>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <div className="footer-bottom mono">
+            <span>© 2026 ROBO-HIRE · AIRB — Applied Intelligent Robotics Base</span>
+            <div className="footer-crawler-links" aria-label="Machine-readable endpoints">
+              <a href="/llms.txt">llms</a>
+              <span aria-hidden="true">·</span>
+              <a href="/sitemap.xml">sitemap</a>
+              <span aria-hidden="true">·</span>
+              <a href="/robots.txt">robots</a>
+            </div>
           </div>
         </div>
       </footer>
