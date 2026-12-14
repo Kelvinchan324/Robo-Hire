@@ -664,8 +664,8 @@ export const PAST_EVENTS: PastEventItem[] = [
   {
     id: "cas-robot-dog-demo-2026",
     category: "school",
-    date: "2026",
-    sortKey: "2026-05",
+    date: "2026 / 03",
+    sortKey: "2026-03",
     district: { en: "Hong Kong · Civil Aid Service (CAS)", zh: "香港 · 民眾安全服務隊 (民安隊)" },
     title: {
       en: "Civil Aid Service · Go2 Demo",
