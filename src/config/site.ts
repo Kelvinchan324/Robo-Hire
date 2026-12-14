@@ -47,6 +47,7 @@ export interface AddonItem {
   description: LocalizedText;
   priceHkd: number;
   billing: "per-day" | "per-booking";
+  required?: boolean;
   recommended?: boolean;
 }
 
@@ -429,43 +430,58 @@ export const ADDONS: AddonItem[] = [
   {
     id: "operator",
     name: {
-      en: "Dedicated On-Site Robot Operator",
-      zh: "專業駐場機械人操作員",
+      en: "On-Site Robot Operator",
+      zh: "駐場機械人操作員",
     },
     description: {
-      en: "Trained technician handles setup, battery swaps, safety perimeter, and live performance cues.",
-      zh: "由專業技術員全程負責安裝調試、電池更換、安全管理及現場示範操作。",
+      en: "Trained technician handles live control, battery swaps, and safety perimeter (included by default).",
+      zh: "由專業技術員全程負責實時操控、電池更換及安全管理（預設必須包含）。",
     },
     priceHkd: 1500,
     billing: "per-day",
+    required: true,
     recommended: true,
   },
   {
-    id: "steam-workshop",
+    id: "logistics",
     name: {
-      en: "Bilingual STEAM Workshop Facilitation",
-      zh: "雙語 STEAM 互動工作坊導師",
+      en: "HK Delivery & On-Site Setup",
+      zh: "香港專車運送及現場安裝",
     },
     description: {
-      en: "Age-tailored briefing (Kindergarten, Primary, or Secondary) covering sensors, AI locomotion & Q&A.",
-      zh: "按幼稚園、小學或中學程度度身講解感測器、AI 運動及機械原理，連互動問答環節。",
+      en: "Round-trip transport, pre-event calibration, and post-event pack-down (included by default).",
+      zh: "包來回運輸、活動前現場校準測試及活動後撤場清點（預設必須包含）。",
+    },
+    priceHkd: 800,
+    billing: "per-booking",
+    required: true,
+    recommended: true,
+  },
+  {
+    id: "robotics-talk",
+    name: {
+      en: "Robotics Talk & Live Q&A",
+      zh: "機械人專題講座及現場問答",
+    },
+    description: {
+      en: "Interactive bilingual talk covering embodied AI, sensors, locomotion & live audience Q&A.",
+      zh: "雙語專題分享，深入淺出講解具身 AI、感測器與機械運動原理，配搭現場互動問答。",
     },
     priceHkd: 2200,
     billing: "per-booking",
   },
   {
-    id: "logistics",
+    id: "custom-outfit",
     name: {
-      en: "Door-to-Door HK Delivery & Setup",
-      zh: "香港全區專車來回運送及安裝",
+      en: "Custom Robot Outfit & Setup",
+      zh: "機械人訂製服裝及主題佈置",
     },
     description: {
-      en: "Round-trip transport, on-site calibration before doors open, and post-event pack-down.",
-      zh: "包來回運輸、活動前現場校準測試及活動後撤場清點。",
+      en: "Themed robot costumes (e.g., Lion Dance, festive or brand styling) and custom event booth setup.",
+      zh: "度身訂製機械人服飾（如醒獅裝、節日或品牌主題造型）及專屬活動佈置。",
     },
-    priceHkd: 800,
+    priceHkd: 1200,
     billing: "per-booking",
-    recommended: true,
   },
 ];
 

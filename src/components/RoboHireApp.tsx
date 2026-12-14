@@ -95,9 +95,10 @@ export function RoboHireApp() {
   const [startDate, setStartDate] = useState<string>("");
   const [endDate, setEndDate] = useState<string>("");
   const [selectedAddons, setSelectedAddons] = useState<Record<string, boolean>>({
-    operator: false,
-    "steam-workshop": false,
-    logistics: false,
+    operator: true,
+    logistics: true,
+    "robotics-talk": false,
+    "custom-outfit": false,
   });
 
   // Contact State (Step 4)
@@ -237,7 +238,7 @@ export function RoboHireApp() {
       (r) => r.status !== "developing" && (quantities[r.id] || 0) > 0
     ).map((r) => ({ robot: r, qty: quantities[r.id] || 0 }));
 
-    const addonLines = ADDONS.filter((a) => selectedAddons[a.id]);
+    const addonLines = ADDONS.filter((a) => a.required || selectedAddons[a.id]);
     const totalUnits = robotLines.reduce((sum, l) => sum + l.qty, 0);
 
     return { robotLines, addonLines, totalUnits };
@@ -463,7 +464,7 @@ export function RoboHireApp() {
   const heroRobot = ROBOTS[heroRobotIdx];
 
   // Crisp one-word guidance per step with live compact status hint
-  const selectedAddonCount = selection.addonLines.length;
+  const optionalAddonCount = selection.addonLines.filter((a) => !a.required).length;
   const wizardSteps = [
     {
       idx: 0 as BookingStep,
@@ -508,11 +509,13 @@ export function RoboHireApp() {
       en: "Support",
       zh: "支援",
       meta:
-        selectedAddonCount > 0
-          ? `${selectedAddonCount} ${locale === "en" ? "on" : "項"}`
+        optionalAddonCount > 0
+          ? locale === "en"
+            ? `Included +${optionalAddonCount}`
+            : `已含 +${optionalAddonCount}`
           : locale === "en"
-            ? "Optional"
-            : "選配",
+            ? "Included"
+            : "已含操作",
     },
     {
       idx: 3 as BookingStep,
@@ -1222,7 +1225,8 @@ export function RoboHireApp() {
                         <h3 className="wizard-q">{locale === "en" ? "Support" : "支援"}</h3>
                         <div className="picker-list">
                           {ADDONS.map((addon) => {
-                            const checked = Boolean(selectedAddons[addon.id]);
+                            const isRequired = Boolean(addon.required);
+                            const checked = isRequired || Boolean(selectedAddons[addon.id]);
                             return (
                               <div
                                 key={addon.id}
@@ -1236,30 +1240,36 @@ export function RoboHireApp() {
                                     className="mono"
                                     style={{ fontSize: "0.74rem", color: "var(--ink-secondary)" }}
                                   >
-                                    {addon.billing === "per-day"
+                                    {isRequired
                                       ? locale === "en"
-                                        ? "Per day"
-                                        : "按日"
+                                        ? "Included · Required"
+                                        : "預設包含 · 必須"
                                       : locale === "en"
                                         ? "Optional"
                                         : "選配"}
                                   </span>
                                 </div>
-                                <button
-                                  type="button"
-                                  role="switch"
-                                  aria-checked={checked}
-                                  className={`toggle-switch ${checked ? "on" : ""}`}
-                                  onClick={() =>
-                                    setSelectedAddons((prev) => ({
-                                      ...prev,
-                                      [addon.id]: !prev[addon.id],
-                                    }))
-                                  }
-                                  aria-label={addon.name[locale]}
-                                >
-                                  <span className="toggle-knob" />
-                                </button>
+                                {isRequired ? (
+                                  <span className="addon-included-badge mono">
+                                    {locale === "en" ? "Included" : "已包含"}
+                                  </span>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    role="switch"
+                                    aria-checked={checked}
+                                    className={`toggle-switch ${checked ? "on" : ""}`}
+                                    onClick={() =>
+                                      setSelectedAddons((prev) => ({
+                                        ...prev,
+                                        [addon.id]: !prev[addon.id],
+                                      }))
+                                    }
+                                    aria-label={addon.name[locale]}
+                                  >
+                                    <span className="toggle-knob" />
+                                  </button>
+                                )}
                               </div>
                             );
                           })}

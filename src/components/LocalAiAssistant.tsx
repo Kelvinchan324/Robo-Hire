@@ -140,7 +140,7 @@ function answerLocally(rawQuery: string, locale: Locale): { text: string; action
               tier,
               addons: {
                 operator: includeOp,
-                "steam-workshop": includeWorkshop,
+                "robotics-talk": includeWorkshop,
                 logistics: includeDelivery,
               },
             },

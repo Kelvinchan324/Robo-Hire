@@ -2465,6 +2465,20 @@ dialog.spec-dialog::backdrop {
   transform: translateX(18px);
 }
 
+.addon-included-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--blue);
+  background: var(--blue-soft);
+  border: 1px solid rgba(37, 99, 235, 0.28);
+  white-space: nowrap;
+}
+
 /* Compact Fleet Strip */
 .fleet-compact-section {
   padding-top: 52px;
