@@ -585,16 +585,17 @@ export const PAST_EVENTS: PastEventItem[] = [
       zh: "香港藝術中心 · Unitree 機械狗演出",
     },
     summary: {
-      en: "Live Unitree Go2 Pro quadruped show at the Hong Kong Arts Centre.",
-      zh: "於金鐘香港藝術中心呈獻 Unitree Go2 Pro 機械狗互動演出。",
+      en: "Live Unitree Go2 Pro lion-dance robot dog show at the Tradition and Intelligence art exhibition.",
+      zh: "於金鐘香港藝術中心《傳統與智能：孩子的創作未來》展覽呈獻 Unitree Go2 Pro 醒獅機械狗演出。",
     },
     audience: { en: "Exhibition Visitors", zh: "展覽參觀者" },
     robotsUsed: ["unitree-go2-pro"],
-    image: "/images/unitree-go2-pro.png",
-    photosPending: true,
+    image: "/images/events/hk-arts-centre-go2.jpg",
+    imageObjectPosition: "52% 62%",
+    isPhoto: true,
     imageAlt: {
-      en: "Unitree Go2 Pro robot dog showcased at the Hong Kong Arts Centre in Admiralty in October 2026",
-      zh: "2026 年 10 月於金鐘香港藝術中心演出的 Unitree Go2 Pro 機械狗",
+      en: "Unitree Go2 Pro lion-dance robot dog at the Tradition and Intelligence art exhibition at Hong Kong Arts Centre",
+      zh: "金鐘香港藝術中心《傳統與智能》展覽中的 Unitree Go2 Pro 醒獅機械狗",
     },
   },
   {
