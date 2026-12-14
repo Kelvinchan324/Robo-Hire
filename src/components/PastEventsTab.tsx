@@ -19,6 +19,14 @@ const FILTERS: Array<{ id: FilterId; en: string; zh: string }> = [
   { id: "school", en: "Schools", zh: "學校" },
 ];
 
+const SHORT_ROBOT_LABELS: Record<string, { en: string; zh: string }> = {
+  "unitree-go2-pro": { en: "Go2 Pro", zh: "Go2 Pro" },
+  "microduck-replica": { en: "Microduck", zh: "Microduck" },
+  "aloha-mini": { en: "Aloha Mini", zh: "Aloha Mini" },
+  "so101-arm": { en: "SO-101 Arm", zh: "SO-101 機械臂" },
+  "pupper-v3": { en: "Pupper V3", zh: "Pupper V3" },
+};
+
 const CATEGORY_LABELS: Record<EventCategory, { en: string; zh: string }> = {
   school: { en: "School STEAM", zh: "學校 STEAM" },
   exhibition: { en: "Exhibition", zh: "展覽" },
@@ -32,6 +40,7 @@ export function PastEventsTab({
   onOpenEvents,
 }: PastEventsTabProps) {
   const [filter, setFilter] = useState<FilterId>("all");
+  const [robotFilter, setRobotFilter] = useState<string>("all");
   const [dragging, setDragging] = useState(false);
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const dragStateRef = useRef({
@@ -42,14 +51,40 @@ export function PastEventsTab({
     moved: false,
   });
 
+  const availableRobotFilters = useMemo(() => {
+    const usedIds = new Set<string>();
+    for (const ev of PAST_EVENTS) {
+      for (const rid of ev.robotsUsed) usedIds.add(rid);
+    }
+    return ROBOTS.filter((r) => usedIds.has(r.id));
+  }, []);
+
+  // Always ordered strictly newest -> oldest, filtered by both event type and robot
+  const sortedEvents = useMemo(() => {
+    const base = PAST_EVENTS.filter((e) => {
+      const matchCategory = filter === "all" || e.category === filter;
+      const matchRobot = robotFilter === "all" || e.robotsUsed.includes(robotFilter);
+      return matchCategory && matchRobot;
+    });
+    return [...base].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
+  }, [filter, robotFilter]);
+
+  const shouldLoopHome = sortedEvents.length >= 3;
+
+  const homePhotoLoop = useMemo(() => {
+    if (!shouldLoopHome) return sortedEvents;
+    return [...sortedEvents, ...sortedEvents];
+  }, [sortedEvents, shouldLoopHome]);
+
   // Smooth infinite auto-scroll with seamless wrap; pauses on hover/drag
   useEffect(() => {
-    if (!embedded) return;
+    if (!embedded || !shouldLoopHome) return;
     const el = viewportRef.current;
     if (!el) return;
     const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     if (reduced) return;
 
+    el.scrollLeft = 0;
     let rafId = 0;
     let lastTime = performance.now();
     let carry = 0;
@@ -76,15 +111,17 @@ export function PastEventsTab({
 
     rafId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(rafId);
-  }, [embedded]);
+  }, [embedded, shouldLoopHome, filter, robotFilter]);
 
   const onMarqueePointerDown = (e: PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
     const el = viewportRef.current;
     if (!el) return;
-    const half = el.scrollWidth / 2;
-    if (half > 0 && el.scrollLeft < 2) {
-      el.scrollLeft += half;
+    if (shouldLoopHome) {
+      const half = el.scrollWidth / 2;
+      if (half > 0 && el.scrollLeft < 2) {
+        el.scrollLeft += half;
+      }
     }
     dragStateRef.current.active = true;
     dragStateRef.current.startX = e.clientX;
@@ -106,15 +143,17 @@ export function PastEventsTab({
     if (Math.abs(dx) > 6) {
       dragStateRef.current.moved = true;
     }
-    const half = el.scrollWidth / 2;
     let next = dragStateRef.current.startScrollLeft - dx;
-    if (half > 0) {
-      if (next < 0) {
-        next += half;
-        dragStateRef.current.startScrollLeft += half;
-      } else if (next >= half) {
-        next -= half;
-        dragStateRef.current.startScrollLeft -= half;
+    if (shouldLoopHome) {
+      const half = el.scrollWidth / 2;
+      if (half > 0) {
+        if (next < 0) {
+          next += half;
+          dragStateRef.current.startScrollLeft += half;
+        } else if (next >= half) {
+          next -= half;
+          dragStateRef.current.startScrollLeft -= half;
+        }
       }
     }
     el.scrollLeft = next;
@@ -133,18 +172,6 @@ export function PastEventsTab({
       }
     }
   };
-
-  // Always ordered strictly newest -> oldest
-  const sortedEvents = useMemo(() => {
-    const base =
-      filter === "all" ? PAST_EVENTS : PAST_EVENTS.filter((e) => e.category === filter);
-    return [...base].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
-  }, [filter]);
-
-  const homePhotoLoop = useMemo(() => {
-    const allSorted = [...PAST_EVENTS].sort((a, b) => b.sortKey.localeCompare(a.sortKey));
-    return [...allSorted, ...allSorted];
-  }, []);
 
   const robotNameMap = useMemo(() => {
     const map: Record<string, string> = {};
@@ -182,11 +209,96 @@ export function PastEventsTab({
               </button>
             )}
           </div>
+
+          <div className="events-dual-filters events-dual-filters-home">
+            <div
+              className="events-filter-bar"
+              role="tablist"
+              aria-label={locale === "en" ? "Filter by event type" : "按活動類型篩選"}
+            >
+              {FILTERS.map((f) => {
+                const count = PAST_EVENTS.filter(
+                  (e) =>
+                    (f.id === "all" || e.category === f.id) &&
+                    (robotFilter === "all" || e.robotsUsed.includes(robotFilter))
+                ).length;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === f.id}
+                    className={`events-filter-btn ${filter === f.id ? "active" : ""}`}
+                    onClick={() => setFilter(f.id)}
+                  >
+                    <span>{f[locale]}</span>
+                    <span className="events-count mono tabular">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="events-filter-bar events-robot-filter-bar"
+              role="tablist"
+              aria-label={locale === "en" ? "Filter by robot" : "按機械人篩選"}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={robotFilter === "all"}
+                className={`events-filter-btn ${robotFilter === "all" ? "active" : ""}`}
+                onClick={() => setRobotFilter("all")}
+              >
+                <span>{locale === "en" ? "All Robots" : "全部機械人"}</span>
+              </button>
+              {availableRobotFilters.map((r) => {
+                const count = PAST_EVENTS.filter(
+                  (e) =>
+                    (filter === "all" || e.category === filter) && e.robotsUsed.includes(r.id)
+                ).length;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={robotFilter === r.id}
+                    className={`events-filter-btn ${robotFilter === r.id ? "active" : ""}`}
+                    onClick={() => setRobotFilter(r.id)}
+                  >
+                    <span>{SHORT_ROBOT_LABELS[r.id]?.[locale] ?? r.name}</span>
+                    <span className="events-count mono tabular">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
 
+        {sortedEvents.length === 0 ? (
+          <div className="container">
+            <div className="fl-surface events-empty">
+              <p className="mono">
+                {locale === "en"
+                  ? "No events match this combination yet."
+                  : "暫未有符合此篩選組合的活動記錄。"}
+              </p>
+              <button
+                type="button"
+                className="btn btn-outline btn-sm"
+                onClick={() => {
+                  setFilter("all");
+                  setRobotFilter("all");
+                }}
+              >
+                {locale === "en" ? "Reset Filters" : "重設篩選"}
+              </button>
+            </div>
+          </div>
+        ) : (
         <div
           ref={viewportRef}
-          className={`events-marquee-viewport ${dragging ? "dragging" : ""}`}
+          className={`events-marquee-viewport ${dragging ? "dragging" : ""} ${!shouldLoopHome ? "events-marquee-static" : ""}`}
           aria-label={locale === "en" ? "Past events photo gallery — drag to explore" : "過往活動相片廊 — 可拖曳瀏覽"}
           onPointerDown={onMarqueePointerDown}
           onPointerMove={onMarqueePointerMove}
@@ -201,7 +313,7 @@ export function PastEventsTab({
         >
           <div className="events-marquee-track">
             {homePhotoLoop.map((ev, idx) => {
-              const isDup = idx >= homePhotoLoop.length / 2;
+              const isDup = shouldLoopHome && idx >= homePhotoLoop.length / 2;
               return (
                 <button
                   key={`${ev.id}-${idx}`}
@@ -274,6 +386,7 @@ export function PastEventsTab({
             })}
           </div>
         </div>
+        )}
       </section>
     );
   }
@@ -300,30 +413,68 @@ export function PastEventsTab({
             </h1>
           </div>
 
-          <div
-            className="events-filter-bar"
-            role="tablist"
-            aria-label={locale === "en" ? "Filter past events" : "篩選活動類型"}
-          >
-            {FILTERS.map((f) => {
-              const count =
-                f.id === "all"
-                  ? PAST_EVENTS.length
-                  : PAST_EVENTS.filter((e) => e.category === f.id).length;
-              return (
-                <button
-                  key={f.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={filter === f.id}
-                  className={`events-filter-btn ${filter === f.id ? "active" : ""}`}
-                  onClick={() => setFilter(f.id)}
-                >
-                  <span>{f[locale]}</span>
-                  <span className="events-count mono tabular">{count}</span>
-                </button>
-              );
-            })}
+          <div className="events-dual-filters">
+            <div
+              className="events-filter-bar"
+              role="tablist"
+              aria-label={locale === "en" ? "Filter by event type" : "按活動類型篩選"}
+            >
+              {FILTERS.map((f) => {
+                const count = PAST_EVENTS.filter(
+                  (e) =>
+                    (f.id === "all" || e.category === f.id) &&
+                    (robotFilter === "all" || e.robotsUsed.includes(robotFilter))
+                ).length;
+                return (
+                  <button
+                    key={f.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={filter === f.id}
+                    className={`events-filter-btn ${filter === f.id ? "active" : ""}`}
+                    onClick={() => setFilter(f.id)}
+                  >
+                    <span>{f[locale]}</span>
+                    <span className="events-count mono tabular">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              className="events-filter-bar events-robot-filter-bar"
+              role="tablist"
+              aria-label={locale === "en" ? "Filter by robot" : "按機械人篩選"}
+            >
+              <button
+                type="button"
+                role="tab"
+                aria-selected={robotFilter === "all"}
+                className={`events-filter-btn ${robotFilter === "all" ? "active" : ""}`}
+                onClick={() => setRobotFilter("all")}
+              >
+                <span>{locale === "en" ? "All Robots" : "全部機械人"}</span>
+              </button>
+              {availableRobotFilters.map((r) => {
+                const count = PAST_EVENTS.filter(
+                  (e) =>
+                    (filter === "all" || e.category === filter) && e.robotsUsed.includes(r.id)
+                ).length;
+                return (
+                  <button
+                    key={r.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={robotFilter === r.id}
+                    className={`events-filter-btn ${robotFilter === r.id ? "active" : ""}`}
+                    onClick={() => setRobotFilter(r.id)}
+                  >
+                    <span>{SHORT_ROBOT_LABELS[r.id]?.[locale] ?? r.name}</span>
+                    <span className="events-count mono tabular">{count}</span>
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
 
@@ -331,15 +482,18 @@ export function PastEventsTab({
           <div className="fl-surface events-empty">
             <p className="mono">
               {locale === "en"
-                ? "More verified events & photos coming soon."
-                : "更多真實活動記錄及相片即將上載。"}
+                ? "No events match this combination yet."
+                : "暫未有符合此篩選組合的活動記錄。"}
             </p>
             <button
               type="button"
               className="btn btn-outline btn-sm"
-              onClick={() => setFilter("all")}
+              onClick={() => {
+                setFilter("all");
+                setRobotFilter("all");
+              }}
             >
-              {locale === "en" ? "Show All" : "查看全部"}
+              {locale === "en" ? "Reset Filters" : "重設篩選"}
             </button>
           </div>
         ) : (

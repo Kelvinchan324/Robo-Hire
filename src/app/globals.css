@@ -1824,6 +1824,26 @@ dialog.spec-dialog::backdrop {
   color: var(--rh-accent, #e31b23);
 }
 
+.events-dual-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.events-dual-filters-home {
+  margin-bottom: 14px;
+}
+
+.events-marquee-static {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+
+.events-marquee-static .events-marquee-track {
+  margin-inline: auto;
+}
+
 .events-filter-bar {
   display: inline-flex;
   flex-wrap: wrap;
