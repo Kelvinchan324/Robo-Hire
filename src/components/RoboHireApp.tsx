@@ -66,6 +66,8 @@ export function RoboHireApp() {
   const [locale, setLocale] = useState<Locale>("en");
   const [themePref, setThemePref] = useState<ThemePreference>("system");
   const [resolvedTheme, setResolvedTheme] = useState<ResolvedTheme>("light");
+  const [openHeaderMenu, setOpenHeaderMenu] = useState<null | "theme" | "lang">(null);
+  const headerMenusRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<PageTab>("showcase");
   const [inBookSection, setInBookSection] = useState(false);
   const [simRobot, setSimRobot] = useState<SimRobotId>("go2");
@@ -150,6 +152,24 @@ export function RoboHireApp() {
   useEffect(() => {
     document.documentElement.lang = locale === "zh" ? "zh-HK" : "en";
   }, [locale]);
+
+  useEffect(() => {
+    if (!openHeaderMenu) return;
+    const onPointerDown = (e: MouseEvent) => {
+      if (headerMenusRef.current && !headerMenusRef.current.contains(e.target as Node)) {
+        setOpenHeaderMenu(null);
+      }
+    };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenHeaderMenu(null);
+    };
+    document.addEventListener("mousedown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [openHeaderMenu]);
 
   useEffect(() => {
     if (window.location.hash === "#mujoco") {
@@ -609,62 +629,111 @@ export function RoboHireApp() {
             </a>
           </div>
 
-          <div className="header-actions">
-            <div
-              className="theme-segmented"
-              role="group"
-              aria-label={locale === "en" ? "Color theme" : "外觀主題"}
-            >
+          <div className="header-actions" ref={headerMenusRef}>
+            {/* Compact Theme Dropdown */}
+            <div className="header-dropdown">
               <button
                 type="button"
-                className={`theme-seg-btn ${themePref === "light" ? "active" : ""}`}
-                onClick={() => setThemePref("light")}
-                aria-pressed={themePref === "light"}
-                aria-label={locale === "en" ? "Light mode" : "淺色模式"}
-                title={locale === "en" ? "Light" : "淺色"}
+                className={`header-drop-trigger ${openHeaderMenu === "theme" ? "open" : ""}`}
+                onClick={() => setOpenHeaderMenu((m) => (m === "theme" ? null : "theme"))}
+                aria-haspopup="menu"
+                aria-expanded={openHeaderMenu === "theme"}
+                aria-label={locale === "en" ? "Color theme" : "外觀主題"}
+                title={
+                  themePref === "light"
+                    ? locale === "en"
+                      ? "Light"
+                      : "淺色"
+                    : themePref === "dark"
+                      ? locale === "en"
+                        ? "Dark"
+                        : "深色"
+                      : locale === "en"
+                        ? "System"
+                        : "跟隨系統"
+                }
               >
-                <span aria-hidden="true">☀</span>
+                <span aria-hidden="true">
+                  {themePref === "light" ? "☀" : themePref === "dark" ? "☾" : "◐"}
+                </span>
+                <span className="header-drop-caret" aria-hidden="true">▾</span>
               </button>
-              <button
-                type="button"
-                className={`theme-seg-btn ${themePref === "system" ? "active" : ""}`}
-                onClick={() => setThemePref("system")}
-                aria-pressed={themePref === "system"}
-                aria-label={locale === "en" ? "Same as system" : "跟隨系統"}
-                title={locale === "en" ? "Same as system" : "跟隨系統"}
-              >
-                <span aria-hidden="true">◐</span>
-                <span>{locale === "en" ? "Auto" : "系統"}</span>
-              </button>
-              <button
-                type="button"
-                className={`theme-seg-btn ${themePref === "dark" ? "active" : ""}`}
-                onClick={() => setThemePref("dark")}
-                aria-pressed={themePref === "dark"}
-                aria-label={locale === "en" ? "Dark mode" : "深色模式"}
-                title={locale === "en" ? "Dark" : "深色"}
-              >
-                <span aria-hidden="true">☾</span>
-              </button>
+
+              {openHeaderMenu === "theme" && (
+                <div className="header-drop-menu" role="menu" aria-label={locale === "en" ? "Select theme" : "選擇主題"}>
+                  {(
+                    [
+                      { id: "light", icon: "☀", en: "Light", zh: "淺色" },
+                      { id: "system", icon: "◐", en: "Auto", zh: "系統" },
+                      { id: "dark", icon: "☾", en: "Dark", zh: "深色" },
+                    ] as const
+                  ).map((opt) => (
+                    <button
+                      key={opt.id}
+                      type="button"
+                      role="menuitemradio"
+                      aria-checked={themePref === opt.id}
+                      className={`header-drop-item ${themePref === opt.id ? "active" : ""}`}
+                      onClick={() => {
+                        setThemePref(opt.id);
+                        setOpenHeaderMenu(null);
+                      }}
+                    >
+                      <span className="header-drop-item-left">
+                        <span aria-hidden="true">{opt.icon}</span>
+                        <span>{opt[locale]}</span>
+                      </span>
+                      {themePref === opt.id && <span className="header-drop-check" aria-hidden="true">✓</span>}
+                    </button>
+                  ))}
+                </div>
+              )}
             </div>
 
-            <div className="lang-toggle" role="group" aria-label="Language switcher">
+            {/* Compact Language Dropdown */}
+            <div className="header-dropdown">
               <button
                 type="button"
-                className={`lang-btn ${locale === "en" ? "active" : ""}`}
-                onClick={() => setLocale("en")}
-                aria-pressed={locale === "en"}
+                className={`header-drop-trigger ${openHeaderMenu === "lang" ? "open" : ""}`}
+                onClick={() => setOpenHeaderMenu((m) => (m === "lang" ? null : "lang"))}
+                aria-haspopup="menu"
+                aria-expanded={openHeaderMenu === "lang"}
+                aria-label={locale === "en" ? "Language" : "語言"}
               >
-                EN
+                <span className="mono">{locale === "en" ? "EN" : "繁中"}</span>
+                <span className="header-drop-caret" aria-hidden="true">▾</span>
               </button>
-              <button
-                type="button"
-                className={`lang-btn ${locale === "zh" ? "active" : ""}`}
-                onClick={() => setLocale("zh")}
-                aria-pressed={locale === "zh"}
-              >
-                繁中
-              </button>
+
+              {openHeaderMenu === "lang" && (
+                <div className="header-drop-menu" role="menu" aria-label={locale === "en" ? "Select language" : "選擇語言"}>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={locale === "en"}
+                    className={`header-drop-item ${locale === "en" ? "active" : ""}`}
+                    onClick={() => {
+                      setLocale("en");
+                      setOpenHeaderMenu(null);
+                    }}
+                  >
+                    <span>English</span>
+                    {locale === "en" && <span className="header-drop-check" aria-hidden="true">✓</span>}
+                  </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={locale === "zh"}
+                    className={`header-drop-item ${locale === "zh" ? "active" : ""}`}
+                    onClick={() => {
+                      setLocale("zh");
+                      setOpenHeaderMenu(null);
+                    }}
+                  >
+                    <span>繁體中文</span>
+                    {locale === "zh" && <span className="header-drop-check" aria-hidden="true">✓</span>}
+                  </button>
+                </div>
+              )}
             </div>
 
             <a
