@@ -23,10 +23,11 @@ type ResolvedTheme = "light" | "dark";
 type PageTab = "showcase" | "mujoco" | "events";
 type BookingStep = 0 | 1 | 2 | 3;
 
-function getDefaultDateOffset(daysFromToday: number) {
-  const d = new Date();
-  d.setDate(d.getDate() + daysFromToday);
-  return d.toISOString().slice(0, 10);
+function formatDateDMY(iso: string) {
+  if (!iso) return "";
+  const [y, m, d] = iso.split("-");
+  if (!y || !m || !d) return "";
+  return `${d}/${m}/${y.slice(-2)}`;
 }
 
 function toSimRobotId(robotId: string): SimRobotId {
@@ -90,9 +91,9 @@ export function RoboHireApp() {
     "so101-arm": 0,
   });
   const [pupperWaitlist, setPupperWaitlist] = useState(false);
-  const [durationTier, setDurationTier] = useState<DurationTierId>("full-day");
-  const [startDate, setStartDate] = useState<string>(() => getDefaultDateOffset(7));
-  const [endDate, setEndDate] = useState<string>(() => getDefaultDateOffset(7));
+  const [durationTier, setDurationTier] = useState<DurationTierId | "">("");
+  const [startDate, setStartDate] = useState<string>("");
+  const [endDate, setEndDate] = useState<string>("");
   const [selectedAddons, setSelectedAddons] = useState<Record<string, boolean>>({
     operator: false,
     "steam-workshop": false,
@@ -104,13 +105,15 @@ export function RoboHireApp() {
   const [organization, setOrganization] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  const [eventType, setEventType] = useState("school-steam");
+  const [eventType, setEventType] = useState("");
   const [notes, setNotes] = useState("");
   const [submittedRef, setSubmittedRef] = useState<string | null>(null);
   const [copiedSummary, setCopiedSummary] = useState(false);
 
   const formRef = useRef<HTMLFormElement>(null);
   const announcerRef = useRef<HTMLDivElement>(null);
+  const startDateInputRef = useRef<HTMLInputElement>(null);
+  const endDateInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     try {
@@ -352,18 +355,21 @@ export function RoboHireApp() {
   };
 
   const handleTierSwitch = (tier: DurationTierId) => {
-    setDurationTier(tier);
-    if (tier === "multi-day") {
-      const s = new Date(startDate);
-      const e = new Date(endDate);
-      if (Number.isNaN(e.getTime()) || e <= s) {
-        const next = new Date(s);
-        next.setDate(next.getDate() + 1);
-        setEndDate(next.toISOString().slice(0, 10));
+    setDurationTier((prev) => {
+      const nextTier = prev === tier ? "" : tier;
+      if (nextTier === "multi-day") {
+        if (startDate && endDate && endDate <= startDate) {
+          const s = new Date(startDate);
+          if (!Number.isNaN(s.getTime())) {
+            s.setDate(s.getDate() + 1);
+            setEndDate(s.toISOString().slice(0, 10));
+          }
+        }
+      } else if (nextTier) {
+        setEndDate(startDate);
       }
-    } else {
-      setEndDate(startDate);
-    }
+      return nextTier;
+    });
   };
 
   const handleBookSimilar = (robotIds: string[]) => {
@@ -382,7 +388,7 @@ export function RoboHireApp() {
   };
 
   const buildSummaryText = (refCode?: string) => {
-    const tierObj = DURATION_TIERS.find((t) => t.id === durationTier)!;
+    const tierObj = DURATION_TIERS.find((t) => t.id === durationTier);
     const evObj = EVENT_TYPE_OPTIONS.find((e) => e.id === eventType);
     const robotSummary =
       selection.robotLines.length > 0
@@ -396,14 +402,24 @@ export function RoboHireApp() {
         ? selection.addonLines.map((a) => `- ${a.name[locale]}`).join("\n")
         : null;
 
+    const startDmy = formatDateDMY(startDate);
+    const endDmy = formatDateDMY(endDate);
     const dateRange =
       durationTier === "multi-day"
-        ? `${startDate} to ${endDate} (${rentalDays}d)`
-        : startDate;
+        ? startDmy && endDmy
+          ? `${startDmy} to ${endDmy} (${rentalDays}d)`
+          : startDmy || null
+        : startDmy || null;
+
+    const metaParts = [
+      evObj ? evObj[locale] : null,
+      tierObj ? tierObj.name[locale] : null,
+      dateRange,
+    ].filter(Boolean);
 
     return [
       `[ROBO-HIRE]${refCode ? ` #${refCode}` : ""}`,
-      `${evObj ? evObj[locale] : eventType} · ${tierObj.name[locale]} · ${dateRange}`,
+      metaParts.length > 0 ? metaParts.join(" · ") : null,
       robotSummary,
       pupperWaitlist ? "- Pupper V3 (Developing · Waitlist)" : null,
       addonSummary,
@@ -470,7 +486,21 @@ export function RoboHireApp() {
       num: "02",
       en: "Date",
       zh: "日期",
-      meta: `${durationTier === "half-day" ? "4h" : durationTier === "full-day" ? "8h" : `${rentalDays}d`} · ${startDate.slice(5)}`,
+      meta: (() => {
+        const tierShort =
+          durationTier === "half-day"
+            ? "4h"
+            : durationTier === "full-day"
+              ? "8h"
+              : durationTier === "multi-day"
+                ? `${rentalDays}d`
+                : "";
+        const dmy = formatDateDMY(startDate);
+        if (tierShort && dmy) return `${tierShort} · ${dmy}`;
+        if (dmy) return dmy;
+        if (tierShort) return tierShort;
+        return "DD/MM/YY";
+      })(),
     },
     {
       idx: 2 as BookingStep,
@@ -1056,7 +1086,7 @@ export function RoboHireApp() {
                               role="radio"
                               aria-checked={eventType === opt.id}
                               className={`event-type-pill ${eventType === opt.id ? "active" : ""}`}
-                              onClick={() => setEventType(opt.id)}
+                              onClick={() => setEventType((prev) => (prev === opt.id ? "" : opt.id))}
                             >
                               {opt[locale]}
                             </button>
@@ -1066,32 +1096,121 @@ export function RoboHireApp() {
                         <div className="form-grid">
                           <div className="field">
                             <label htmlFor="event-start-date">
-                              {locale === "en" ? "Start" : "開始"}
+                              {locale === "en" ? "Start (DD/MM/YY)" : "開始日期 (DD/MM/YY)"}
                             </label>
-                            <input
-                              id="event-start-date"
-                              type="date"
-                              value={startDate}
-                              onChange={(e) => {
-                                setStartDate(e.target.value);
-                                if (durationTier !== "multi-day" || e.target.value > endDate) {
-                                  setEndDate(e.target.value);
+                            <div
+                              className={`date-picker-shell ${startDate ? "has-value" : ""}`}
+                              onClick={() => {
+                                const el = startDateInputRef.current;
+                                if (!el) return;
+                                el.focus();
+                                try {
+                                  el.showPicker?.();
+                                } catch {
+                                  // Fallback for browsers without showPicker
                                 }
                               }}
-                            />
+                            >
+                              <span className="date-picker-display mono tabular">
+                                {formatDateDMY(startDate) || "DD/MM/YY"}
+                              </span>
+                              <svg
+                                className="date-picker-icon"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="3" y1="10" x2="21" y2="10" />
+                              </svg>
+                              <input
+                                ref={startDateInputRef}
+                                id="event-start-date"
+                                type="date"
+                                className="date-picker-native"
+                                value={startDate}
+                                onClick={(e) => {
+                                  try {
+                                    e.currentTarget.showPicker?.();
+                                  } catch {
+                                    // ignore
+                                  }
+                                }}
+                                onChange={(e) => {
+                                  const next = e.target.value;
+                                  setStartDate(next);
+                                  if (durationTier !== "multi-day" || !endDate || next > endDate) {
+                                    setEndDate(next);
+                                  }
+                                }}
+                              />
+                            </div>
                           </div>
                           <div className="field">
                             <label htmlFor="event-end-date">
-                              {locale === "en" ? "End" : "結束"}
+                              {locale === "en" ? "End (DD/MM/YY)" : "結束日期 (DD/MM/YY)"}
                             </label>
-                            <input
-                              id="event-end-date"
-                              type="date"
-                              min={startDate}
-                              value={durationTier === "multi-day" ? endDate : startDate}
-                              disabled={durationTier !== "multi-day"}
-                              onChange={(e) => setEndDate(e.target.value)}
-                            />
+                            <div
+                              className={`date-picker-shell ${(durationTier === "multi-day" ? endDate : startDate) ? "has-value" : ""} ${durationTier !== "multi-day" ? "disabled" : ""}`}
+                              onClick={() => {
+                                if (durationTier !== "multi-day") return;
+                                const el = endDateInputRef.current;
+                                if (!el) return;
+                                el.focus();
+                                try {
+                                  el.showPicker?.();
+                                } catch {
+                                  // Fallback
+                                }
+                              }}
+                            >
+                              <span className="date-picker-display mono tabular">
+                                {formatDateDMY(durationTier === "multi-day" ? endDate : startDate) || "DD/MM/YY"}
+                              </span>
+                              <svg
+                                className="date-picker-icon"
+                                width="16"
+                                height="16"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                strokeWidth="2"
+                                strokeLinecap="round"
+                                strokeLinejoin="round"
+                                aria-hidden="true"
+                              >
+                                <rect x="3" y="4" width="18" height="18" rx="2" ry="2" />
+                                <line x1="16" y1="2" x2="16" y2="6" />
+                                <line x1="8" y1="2" x2="8" y2="6" />
+                                <line x1="3" y1="10" x2="21" y2="10" />
+                              </svg>
+                              <input
+                                ref={endDateInputRef}
+                                id="event-end-date"
+                                type="date"
+                                className="date-picker-native"
+                                min={startDate || undefined}
+                                value={durationTier === "multi-day" ? endDate : startDate}
+                                disabled={durationTier !== "multi-day"}
+                                onClick={(e) => {
+                                  if (durationTier !== "multi-day") return;
+                                  try {
+                                    e.currentTarget.showPicker?.();
+                                  } catch {
+                                    // ignore
+                                  }
+                                }}
+                                onChange={(e) => setEndDate(e.target.value)}
+                              />
+                            </div>
                           </div>
                         </div>
                       </div>
@@ -1328,10 +1447,30 @@ export function RoboHireApp() {
                       </span>
                     </div>
 
-                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--ink-muted)" }}>
-                      {durationTier === "multi-day"
-                        ? `${startDate} → ${endDate} (${rentalDays}d)`
-                        : `${startDate} · ${durationTier === "half-day" ? "4h" : "8h"}`}
+                    <p style={{ margin: 0, fontSize: "0.78rem", color: "var(--ink-muted)" }} className="mono tabular">
+                      {(() => {
+                        const s = formatDateDMY(startDate);
+                        const e = formatDateDMY(endDate);
+                        if (durationTier === "multi-day") {
+                          return s && e
+                            ? `${s} → ${e} (${rentalDays}d)`
+                            : s
+                              ? `${s} · Multi-Day`
+                              : locale === "en"
+                                ? "Multi-Day · DD/MM/YY"
+                                : "多日 · DD/MM/YY";
+                        }
+                        const dur =
+                          durationTier === "half-day"
+                            ? "4h"
+                            : durationTier === "full-day"
+                              ? "8h"
+                              : "";
+                        if (s && dur) return `${s} · ${dur}`;
+                        if (s) return s;
+                        if (dur) return `${dur} · DD/MM/YY`;
+                        return locale === "en" ? "Date: DD/MM/YY" : "日期：DD/MM/YY";
+                      })()}
                     </p>
 
                     {submittedRef && (

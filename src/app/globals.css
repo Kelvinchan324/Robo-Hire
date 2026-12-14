@@ -1385,6 +1385,71 @@ textarea {
   transition: border-color 0.16s ease, background-color 0.16s ease;
 }
 
+.date-picker-shell {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  min-height: 42px;
+  padding: 10px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--bg-input);
+  color: var(--ink-muted);
+  cursor: pointer;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, color 0.16s ease;
+}
+
+.date-picker-shell.has-value {
+  color: var(--ink);
+}
+
+.date-picker-shell:hover:not(.disabled),
+.date-picker-shell:focus-within:not(.disabled) {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px var(--blue-soft);
+}
+
+.date-picker-shell.disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.date-picker-display {
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  pointer-events: none;
+}
+
+.date-picker-icon {
+  color: var(--ink-muted);
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.date-picker-shell.has-value .date-picker-icon {
+  color: var(--blue);
+}
+
+.date-picker-native {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.date-picker-shell.disabled .date-picker-native {
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
 .field :is(input, select, textarea):user-invalid {
   border-color: var(--danger);
   background-color: var(--danger-bg);
