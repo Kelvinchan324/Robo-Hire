@@ -803,6 +803,18 @@ textarea {
   }
 }
 
+.hero-real-photo.is-scene-photo {
+  border-radius: 22px;
+  border: 1px solid var(--line-strong);
+  box-shadow: 0 22px 48px rgba(15, 23, 42, 0.22);
+  filter: none;
+  max-height: clamp(240px, 42vh, 380px);
+}
+
+:root[data-theme="dark"] .hero-real-photo.is-scene-photo {
+  box-shadow: 0 24px 52px rgba(0, 0, 0, 0.58);
+}
+
 .hero-real-photo {
   position: relative;
   z-index: 1;

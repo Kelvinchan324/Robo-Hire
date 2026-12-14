@@ -24,6 +24,7 @@ export interface RobotItem {
   description: LocalizedText;
   image: string;
   imageAlt: LocalizedText;
+  isScenePhoto?: boolean;
   detailImage?: string;
   detailImageAlt?: LocalizedText;
   detailCaption?: LocalizedText;
@@ -222,10 +223,20 @@ export const ROBOTS: RobotItem[] = [
       en: "Inspired by modern open-source bipedal robotics, Microduck Replica bridges adorable character personality with genuine servo-actuated walking mechanics. Its compact footprint and gentle speed make it the ideal first robotics encounter for young learners and family celebrations.",
       zh: "融合開源雙足步行機械人技術與生動造型，Microduck Replica 兼具真實多關節伺服驅動與親切外型。體積小巧、速度溫和，讓幼稚園及小學同學近距離探索雙足平衡與感應器原理。",
     },
-    image: "/images/microduck-replica.png",
+    image: "/images/microduck-replica.jpg",
+    isScenePhoto: true,
     imageAlt: {
-      en: "Microduck bipedal mini duck robots real hardware photograph",
-      zh: "Microduck 雙足迷你機械鴨實物照片",
+      en: "Two real Microduck Replica bipedal mini robots (red/yellow and white/orange) sitting side by side",
+      zh: "兩部紅黃及白橙配色 Microduck Replica 雙足迷你機械鴨實物合照",
+    },
+    detailImage: "/images/microduck-action.jpg",
+    detailImageAlt: {
+      en: "Microduck Replica wearing a festive mini Santa hat checking on its twin doing a roll-over",
+      zh: "戴上迷你聖誕帽的 Microduck Replica 與翻滾同伴互動實拍",
+    },
+    detailCaption: {
+      en: "ROLL & PLAY · TWINS",
+      zh: "雙機互動 · 翻滾賣萌",
     },
     ratesHkd: {
       "half-day": 2200,

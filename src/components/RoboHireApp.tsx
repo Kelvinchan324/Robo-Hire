@@ -857,7 +857,7 @@ export function RoboHireApp() {
                       key={heroRobot.id}
                       src={heroRobot.image}
                       alt={heroRobot.imageAlt[locale]}
-                      className={`hero-real-photo ${heroSlideDir > 0 ? "slide-from-right" : "slide-from-left"}`}
+                      className={`hero-real-photo ${heroRobot.isScenePhoto ? "is-scene-photo" : ""} ${heroSlideDir > 0 ? "slide-from-right" : "slide-from-left"}`}
                       draggable={false}
                       fetchPriority="high"
                     />
