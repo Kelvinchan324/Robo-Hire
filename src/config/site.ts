@@ -24,6 +24,9 @@ export interface RobotItem {
   description: LocalizedText;
   image: string;
   imageAlt: LocalizedText;
+  detailImage?: string;
+  detailImageAlt?: LocalizedText;
+  detailCaption?: LocalizedText;
   ratesHkd: {
     "half-day": number;
     "full-day": number;
@@ -278,6 +281,15 @@ export const ROBOTS: RobotItem[] = [
     imageAlt: {
       en: "Aloha Mini mobile dual-arm bimanual manipulation robot real hardware photograph",
       zh: "Aloha Mini 移動式雙臂機械人實物照片",
+    },
+    detailImage: "/images/aloha-mini-closeup.jpg",
+    detailImageAlt: {
+      en: "Close-up of Aloha Mini dual 6-DOF arms with wrist cameras picking red cubes into a yellow tray",
+      zh: "Aloha Mini 雙六自由度機械臂配手腕鏡頭精準抓取紅色積木實拍",
+    },
+    detailCaption: {
+      en: "DUAL-ARM PICK & PLACE",
+      zh: "雙臂精準抓取實拍",
     },
     ratesHkd: {
       "half-day": 4500,

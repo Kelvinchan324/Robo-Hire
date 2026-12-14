@@ -105,8 +105,19 @@ export function RobotSpecDialog({
           </div>
 
           <div className="dialog-body">
-            <div className="dialog-photo-stage">
-              <img src={robot.image} alt={robot.imageAlt[locale]} />
+            <div className={`dialog-photo-stage ${robot.detailImage ? "dialog-photo-pair" : ""}`}>
+              <img src={robot.image} alt={robot.imageAlt[locale]} className="dialog-main-photo" />
+              {robot.detailImage && (
+                <figure className="dialog-detail-card">
+                  <img
+                    src={robot.detailImage}
+                    alt={robot.detailImageAlt?.[locale] ?? robot.imageAlt[locale]}
+                  />
+                  {robot.detailCaption && (
+                    <figcaption className="mono">{robot.detailCaption[locale]}</figcaption>
+                  )}
+                </figure>
+              )}
             </div>
 
             <table className="spec-table">

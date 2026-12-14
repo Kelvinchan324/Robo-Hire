@@ -847,7 +847,7 @@ export function RoboHireApp() {
                   </button>
 
                   <div
-                    className="hero-photo-track"
+                    className={`hero-photo-track ${heroRobot.detailImage ? "has-detail-inset" : ""}`}
                     style={{
                       transform: heroDragX !== 0 ? `translate3d(${heroDragX}px, 0, 0)` : undefined,
                       transition: heroDragging ? "none" : "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
@@ -861,6 +861,24 @@ export function RoboHireApp() {
                       draggable={false}
                       fetchPriority="high"
                     />
+                    {heroRobot.detailImage && (
+                      <figure
+                        key={`${heroRobot.id}-detail`}
+                        className={`hero-detail-inset ${heroSlideDir > 0 ? "slide-from-right" : "slide-from-left"}`}
+                      >
+                        <img
+                          src={heroRobot.detailImage}
+                          alt={heroRobot.detailImageAlt?.[locale] ?? heroRobot.imageAlt[locale]}
+                          draggable={false}
+                        />
+                        {heroRobot.detailCaption && (
+                          <figcaption className="mono">
+                            <span className="events-kicker-dot" aria-hidden="true" />
+                            <span>{heroRobot.detailCaption[locale]}</span>
+                          </figcaption>
+                        )}
+                      </figure>
+                    )}
                   </div>
 
                   <button
