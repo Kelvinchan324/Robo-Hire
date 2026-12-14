@@ -414,6 +414,15 @@ export const ROBOTS: RobotItem[] = [
       en: "Pupper V3 matte-black open-source AI quadruped robot standing with glowing blue LCD eyes",
       zh: "Pupper V3 啞黑色開源 AI 四足機械狗實物照片",
     },
+    detailImage: "/images/pupper-v3-lab.jpg",
+    detailImageAlt: {
+      en: "Matte-black Pupper V3 quadruped robot on the AIRB robotics R&D workbench",
+      zh: "AIRB 機械人研發實驗室工作台上的啞黑色 Pupper V3 四足機械狗",
+    },
+    detailCaption: {
+      en: "LAB BUILD · IN DEVELOPMENT",
+      zh: "實驗室組裝測試中",
+    },
     ratesHkd: {
       "half-day": 0,
       "full-day": 0,
