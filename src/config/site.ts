@@ -755,8 +755,8 @@ export const PAST_EVENTS: PastEventItem[] = [
   {
     id: "glasses-store-showcase-2026",
     category: "exhibition",
-    date: "2026",
-    sortKey: "2026-06",
+    date: "2026 / 09",
+    sortKey: "2026-09-a",
     district: { en: "Hong Kong · Optical Retail Store", zh: "香港 · 眼鏡零售專門店" },
     title: {
       en: "Optical Store Street Show",
@@ -768,11 +768,12 @@ export const PAST_EVENTS: PastEventItem[] = [
     },
     audience: { en: "Shoppers & Walk-ins", zh: "店舖顧客及訪客" },
     robotsUsed: ["unitree-go2-pro"],
-    image: "/images/unitree-go2-pro.png",
-    photosPending: true,
+    image: "/images/events/optical-store-go2.jpg",
+    imageObjectPosition: "52% 82%",
+    isPhoto: true,
     imageAlt: {
-      en: "Unitree Go2 Pro retail optical store showcase in Hong Kong",
-      zh: "香港眼鏡店推廣活動中的 Unitree Go2 Pro 機械狗",
+      en: "Unitree Go2 Pro robot dog standing inside an illuminated eyewear boutique during a Hong Kong optical store showcase",
+      zh: "香港眼鏡專門店燈光展架前進行推廣演出的 Unitree Go2 Pro 機械狗",
     },
   },
   {
