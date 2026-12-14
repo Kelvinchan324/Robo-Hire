@@ -591,6 +591,30 @@ export const PAST_EVENTS: PastEventItem[] = [
     },
   },
   {
+    id: "zero-carbon-park-oct-2026",
+    category: "exhibition",
+    date: "2026 / 10",
+    sortKey: "2026-10-b",
+    district: { en: "Kowloon Bay · CIC-Zero Carbon Park", zh: "九龍灣 · 建造業零碳天地" },
+    title: {
+      en: "Zero Carbon Park · AI Expo",
+      zh: "零碳天地 · AI 創科展",
+    },
+    summary: {
+      en: "Outdoor multi-robot showcase with Go2 Pro, Aloha Mini & SO-101.",
+      zh: "戶外多機聯展：Unitree Go2 Pro、Aloha Mini 及 SO-101 實景示範。",
+    },
+    audience: { en: "Public Exhibition Visitors", zh: "公眾及創科訪客" },
+    robotsUsed: ["unitree-go2-pro", "aloha-mini", "so101-arm"],
+    image: "/images/events/zero-carbon-park-ai-expo.jpg",
+    imageObjectPosition: "56% 74%",
+    isPhoto: true,
+    imageAlt: {
+      en: "Unitree Go2 Pro, Aloha Mini, and SO-101 robotics lineup outdoors at CIC-Zero Carbon Park AI Exhibition in Hong Kong",
+      zh: "九龍灣建造業零碳天地 AI 創科展戶外展示的 Unitree Go2 Pro、Aloha Mini 及 SO-101 機械人陣容",
+    },
+  },
+  {
     id: "hk-arts-centre-oct-2026",
     category: "exhibition",
     date: "2026 / 10",
