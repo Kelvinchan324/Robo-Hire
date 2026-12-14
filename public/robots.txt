@@ -1,4 +1,4 @@
-# AIRB — Applied Intelligent Robotics Base robots.txt — Welcoming Search Engines and AI Assistants
+# ROBO-HIRE by AIRB — Applied Intelligent Robotics Base robots.txt — Welcoming Search Engines and AI Assistants
 
 User-agent: *
 Allow: /

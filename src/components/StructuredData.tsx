@@ -48,7 +48,7 @@ export function StructuredData() {
       {
         "@type": "Service",
         "@id": `${baseUrl}/#service`,
-        name: "Robot Rental for Hong Kong by AIRB — Applied Intelligent Robotics Base",
+        name: "ROBO-HIRE — Robot Rental for Hong Kong by AIRB",
         provider: { "@id": `${baseUrl}/#organization` },
         serviceType: "Robotics Equipment Rental & On-Site Demonstration",
         areaServed: { "@type": "Place", name: "Hong Kong" },
@@ -59,7 +59,7 @@ export function StructuredData() {
         },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: "AIRB Robot Fleet Catalog",
+          name: "ROBO-HIRE Robot Fleet Catalog (AIRB)",
           itemListElement: ROBOTS.map((robot, index) => ({
             "@type": "ListItem",
             position: index + 1,

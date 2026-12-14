@@ -62,35 +62,63 @@ export function RoboHireMark({ size = 36 }: { size?: number }) {
   );
 }
 
-/* Clean slanted geometric stencil wordmark for AIRB */
+/* Clean slanted geometric stencil wordmark for ROBO-HIRE (paired with the AIRB hexagonal robot-head mark) */
 export function RoboHireWordmark({ height = 17 }: { height?: number }) {
-  const width = Math.round((height / 28) * 108);
+  const width = Math.round((height / 28) * 206);
   return (
     <svg
       width={width}
       height={height}
-      viewBox="0 0 108 28"
+      viewBox="0 0 206 28"
       fill="none"
       aria-hidden="true"
       className="rh-wordmark-svg"
     >
       <g transform="translate(5, 2) skewX(-11)">
-        {/* A */}
-        <path
-          d="M9.6 0H15.4L23.4 24H18.0L16.4 18.8H8.6L7.0 24H1.6L9.6 0ZM12.5 5.6L9.9 14.2H15.1L12.5 5.6Z"
-          fill="currentColor"
-        />
-        {/* I — signature red pillar */}
-        <path d="M29.6 0H35.2V24H29.6V0Z" fill="var(--rh-accent, #E31B23)" />
         {/* R */}
         <path
-          d="M42.2 0H57.8L62.2 4.5V10.5L58.8 14H47.0V24H42.2V0ZM47.0 4.6V9.6H56.6L57.6 8.6V5.6L56.6 4.6H47.0Z"
+          d="M0 0H15.5L20 4.5V10.5L16.5 14H4.8V24H0V0ZM4.8 4.6V9.6H14.5L15.4 8.6V5.6L14.5 4.6H4.8Z"
           fill="currentColor"
         />
-        <path d="M53.8 15.2H59.0L63.2 24H57.4L53.8 15.2Z" fill="var(--rh-accent, #E31B23)" />
+        <path d="M11.6 15.2H16.8L21 24H15.2L11.6 15.2Z" fill="var(--rh-accent, #E31B23)" />
+
+        {/* O */}
+        <path
+          d="M28.5 0H42.5L47 4.5V19.5L42.5 24H28.5L24 19.5V4.5L28.5 0ZM30.2 4.6L28.8 6V18L30.2 19.4H40.8L42.2 18V6L40.8 4.6H30.2Z"
+          fill="currentColor"
+        />
+
         {/* B */}
         <path
-          d="M68.6 0H84.2L88.5 4.2V9.2L85.5 11.8L89.1 14.8V19.8L84.7 24H68.6V0ZM73.4 4.4V9.6H82.4L83.6 8.4V5.6L82.4 4.4H73.4ZM73.4 14V19.6H83.0L84.2 18.4V15.2L83.0 14H73.4Z"
+          d="M52 0H67.5L71.8 4.2V9.2L68.8 11.8L72.4 14.8V19.8L68 24H52V0ZM56.8 4.4V9.6H65.8L67 8.4V5.6L65.8 4.4H56.8ZM56.8 14V19.6H66.4L67.6 18.4V15.2L66.4 14H56.8Z"
+          fill="currentColor"
+        />
+
+        {/* O */}
+        <path
+          d="M81.5 0H95.5L100 4.5V19.5L95.5 24H81.5L77 19.5V4.5L81.5 0ZM83.2 4.6L81.8 6V18L83.2 19.4H93.8L95.2 18V6L93.8 4.6H83.2Z"
+          fill="currentColor"
+        />
+
+        {/* Red slash hyphen */}
+        <path d="M104 9.5H114.5V14.5H104V9.5Z" fill="var(--rh-accent, #E31B23)" />
+
+        {/* H */}
+        <path d="M119 0H123.8V24H119V0ZM134.2 0H139V24H134.2V0Z" fill="currentColor" />
+        <path d="M125.4 9.6H132.6V14.4H125.4V9.6Z" fill="var(--rh-accent, #E31B23)" />
+
+        {/* I */}
+        <path d="M144.5 0H149.4V24H144.5V0Z" fill="currentColor" />
+
+        {/* R */}
+        <path
+          d="M155 0H170.5L175 4.5V10.5L171.5 14H159.8V24H155V0ZM159.8 4.6V9.6H169.5L170.4 8.6V5.6L169.5 4.6H159.8ZM166.6 15.2H171.8L176 24H170.2L166.6 15.2Z"
+          fill="currentColor"
+        />
+
+        {/* E */}
+        <path
+          d="M180.5 0H197.5V4.6H185.3V24H180.5V0ZM187 9.6H196V14.2H187V9.6ZM187 19.4H197.5V24H187V19.4Z"
           fill="currentColor"
         />
       </g>

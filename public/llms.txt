@@ -1,9 +1,10 @@
-# AIRB — Applied Intelligent Robotics Base (Robot Rental for Hong Kong)
+# ROBO-HIRE by AIRB — Applied Intelligent Robotics Base (Robot Rental for Hong Kong)
 
-> AIRB (Applied Intelligent Robotics Base · Airb.HK) provides turnkey robot rental services in Hong Kong for schools, exhibitions, retail activations, property inspections, corporate showcases, and private parties. Every rental can be paired with an experienced on-site robot operator and optional STEAM workshop facilitation.
+> ROBO-HIRE, operated by AIRB (Applied Intelligent Robotics Base · Airb.HK), provides turnkey robot rental services in Hong Kong for schools, exhibitions, retail activations, property inspections, corporate showcases, and private parties. Every rental can be paired with an experienced on-site robot operator and optional STEAM workshop facilitation.
 
 ## Quick Facts
-- **Brand**: AIRB — Applied Intelligent Robotics Base (`Airb.HK` / `AIRB 應用智能機械人基地`)
+- **Service / Page Name**: ROBO-HIRE (`Robot Rental for Hong Kong`)
+- **Parent Company**: AIRB — Applied Intelligent Robotics Base (`Airb.HK` / `AIRB 應用智能機械人基地`)
 - **Service Region**: Hong Kong Island, Kowloon, and New Territories
 - **Core Audiences**: Schools (Kindergarten, Primary, Secondary STEAM), exhibitions, retail storefronts, commercial property demos, corporate showcases, and private parties
 - **Languages**: English & Traditional Chinese (繁體中文)

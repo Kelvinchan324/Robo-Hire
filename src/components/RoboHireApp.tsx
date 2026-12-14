@@ -402,7 +402,7 @@ export function RoboHireApp() {
         : startDate;
 
     return [
-      `[AIRB]${refCode ? ` #${refCode}` : ""}`,
+      `[ROBO-HIRE]${refCode ? ` #${refCode}` : ""}`,
       `${evObj ? evObj[locale] : eventType} · ${tierObj.name[locale]} · ${dateRange}`,
       robotSummary,
       pupperWaitlist ? "- Pupper V3 (Developing · Waitlist)" : null,
@@ -431,7 +431,7 @@ export function RoboHireApp() {
   )}`;
 
   const mailtoHref = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(
-    `AIRB Robot Rental Inquiry${organization ? ` - ${organization}` : ""}`
+    `ROBO-HIRE Robot Rental Inquiry${organization ? ` - ${organization}` : ""}`
   )}&body=${encodeURIComponent(buildSummaryText(submittedRef || undefined))}`;
 
   const handleCopySummary = async () => {
@@ -511,7 +511,7 @@ export function RoboHireApp() {
           <a
             href="#top"
             className="brand-link"
-            aria-label="AIRB — Applied Intelligent Robotics Base Home"
+            aria-label="ROBO-HIRE by AIRB Home"
             onClick={(e) => {
               e.preventDefault();
               openShowcaseSection("top");
@@ -519,7 +519,7 @@ export function RoboHireApp() {
           >
             <RoboHireMark size={36} />
             <RoboHireWordmark height={18} />
-            <span className="visually-hidden">AIRB — Applied Intelligent Robotics Base</span>
+            <span className="visually-hidden">ROBO-HIRE by AIRB — Applied Intelligent Robotics Base</span>
           </a>
 
           <div className="page-tabs" role="tablist" aria-label={locale === "en" ? "Page views" : "頁面分頁"}>
@@ -703,11 +703,11 @@ export function RoboHireApp() {
 
               <div className="hero-stage-overlay">
                 <div className="hero-editorial-row">
-                  <h1 className="hero-display-word">AIRB</h1>
+                  <h1 className="hero-display-word">ROBO-HIRE</h1>
                   <p className="hero-kicker-block">
                     {locale === "en"
-                      ? "APPLIED INTELLIGENT ROBOTICS BASE · ROBOT RENTAL FOR HONG KONG"
-                      : "應用智能機械人基地 · 香港機械人租賃"}
+                      ? "ROBOT RENTAL FOR HONG KONG · BY AIRB"
+                      : "香港機械人租賃 · AIRB"}
                   </p>
                 </div>
 
@@ -1549,7 +1549,7 @@ export function RoboHireApp() {
 
       <footer className="site-footer">
         <div className="container footer-inner mono">
-          <span>© 2026 AIRB — Applied Intelligent Robotics Base · Hong Kong</span>
+          <span>© 2026 ROBO-HIRE · AIRB — Applied Intelligent Robotics Base · Hong Kong</span>
           <div style={{ display: "inline-flex", gap: "16px", flexWrap: "wrap", alignItems: "center" }}>
             <a href={`https://wa.me/${SITE_CONFIG.whatsappNumber}`} target="_blank" rel="noopener noreferrer">
               {SITE_CONFIG.whatsappDisplay}

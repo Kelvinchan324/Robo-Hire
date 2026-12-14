@@ -30,11 +30,11 @@ const siteUrl = SITE_CONFIG.domain.replace(/\/$/, "");
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "AIRB — Applied Intelligent Robotics Base | Robot Rental for Hong Kong",
-    template: "%s | AIRB",
+    default: "ROBO-HIRE | Robot Rental for Hong Kong — AIRB",
+    template: "%s | ROBO-HIRE by AIRB",
   },
   description:
-    "AIRB (Applied Intelligent Robotics Base · Airb.HK) offers turnkey robot rental in Hong Kong: Unitree Go2 Pro, Microduck Replica, Aloha Mini, SO-101 Robot Arm, and Pupper V3 (developing) with live 1:1 3D MuJoCo simulation and on-site operators.",
+    "ROBO-HIRE by AIRB (Applied Intelligent Robotics Base · Airb.HK) offers turnkey robot rental in Hong Kong: Unitree Go2 Pro, Microduck Replica, Aloha Mini, SO-101 Robot Arm, and Pupper V3 (developing) with live 1:1 3D MuJoCo simulation and on-site operators.",
   keywords: [
     "AIRB",
     "Applied Intelligent Robotics Base",
@@ -67,8 +67,8 @@ export const metadata: Metadata = {
     locale: "en_HK",
     alternateLocale: ["zh_HK"],
     url: siteUrl,
-    siteName: SITE_CONFIG.brandFullName,
-    title: "AIRB — Applied Intelligent Robotics Base | Robot Rental for Hong Kong",
+    siteName: "ROBO-HIRE by AIRB",
+    title: "ROBO-HIRE | Robot Rental for Hong Kong — AIRB",
     description:
       "Rent Unitree Go2 Pro, Microduck Replica, Aloha Mini, and SO-101 Robot Arm in Hong Kong, plus Pupper V3 in development. Live 5-robot 3D MuJoCo simulator and custom HKD quotations.",
     images: [
@@ -76,15 +76,15 @@ export const metadata: Metadata = {
         url: "/images/airb-logo-light.svg",
         width: 512,
         height: 512,
-        alt: "AIRB — Applied Intelligent Robotics Base",
+        alt: "ROBO-HIRE by AIRB — Applied Intelligent Robotics Base",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AIRB — Applied Intelligent Robotics Base | Robot Rental for Hong Kong",
+    title: "ROBO-HIRE | Robot Rental for Hong Kong — AIRB",
     description:
-      "Turnkey robot rentals in Hong Kong by AIRB — Applied Intelligent Robotics Base (Unitree Go2 Pro · Microduck · Aloha Mini · SO-101 Arm).",
+      "Turnkey robot rentals in Hong Kong by ROBO-HIRE (AIRB — Applied Intelligent Robotics Base · Unitree Go2 Pro · Microduck · Aloha Mini · SO-101 Arm).",
     images: ["/images/airb-logo-light.svg"],
   },
   robots: {

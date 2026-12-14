@@ -56,9 +56,9 @@ export interface FaqItem {
 }
 
 export const SITE_CONFIG = {
-  brandName: "AIRB",
+  brandName: "ROBO-HIRE",
   brandFullName: "AIRB — Applied Intelligent Robotics Base",
-  brandNameZh: "AIRB 應用智能機械人基地",
+  brandNameZh: "ROBO-HIRE 香港機械人租賃 · AIRB",
   domain: "https://airb.hk",
   whatsappNumber: "85291058355",
   whatsappDisplay: "+852 9105 8355",

@@ -397,7 +397,7 @@ export function LocalAiAssistant({
           <header className="ai-panel-head">
             <div className="ai-head-title">
               <span className="ai-live-dot" aria-hidden="true" />
-              <strong>{locale === "en" ? "AIRB AI" : "AIRB AI"}</strong>
+              <strong>{locale === "en" ? "ROBO-HIRE AI" : "ROBO-HIRE AI"}</strong>
               <span className="ai-local-tag mono">{locale === "en" ? "Local" : "本地"}</span>
             </div>
             <button
