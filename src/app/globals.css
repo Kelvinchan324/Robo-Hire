@@ -445,28 +445,85 @@ textarea {
 
 .hero-kicker-block {
   margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
   font-family: var(--font-mono), ui-monospace, monospace;
-  font-size: clamp(0.76rem, 1.05vw, 0.96rem);
-  font-weight: 500;
+  font-size: clamp(0.72rem, 0.96vw, 0.88rem);
+  font-weight: 600;
   line-height: 1.4;
-  letter-spacing: 0.24em;
-  padding-left: 0.24em;
+  letter-spacing: 0.22em;
   text-transform: uppercase;
   color: var(--hero-kicker);
   max-width: none;
 }
 
+.hero-kicker-line {
+  width: clamp(18px, 3vw, 44px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong));
+}
+
+.hero-kicker-line:last-child {
+  background: linear-gradient(90deg, var(--line-strong), transparent);
+}
+
 .hero-display-word {
   margin: 0;
-  font-size: clamp(3rem, 9vw, 8rem);
-  font-weight: 300;
-  line-height: 0.94;
-  letter-spacing: 0.16em;
-  padding-left: 0.16em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.5vw, 22px);
+  font-size: clamp(3.15rem, 9.4vw, 8.2rem);
+  font-weight: 700;
+  line-height: 0.9;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--hero-word);
-  text-shadow: var(--hero-word-shadow);
   user-select: none;
+  filter: drop-shadow(0 10px 26px rgba(15, 23, 42, 0.12));
+}
+
+:root[data-theme="dark"] .hero-display-word {
+  filter: drop-shadow(0 12px 32px rgba(0, 0, 0, 0.55));
+}
+
+.hero-word-robo {
+  background: linear-gradient(180deg, #090e1a 0%, #1e293b 58%, #3b4b63 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="dark"] .hero-word-robo {
+  background: linear-gradient(180deg, #ffffff 0%, #e2e8f0 58%, #94a3b8 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hero-word-dash {
+  width: clamp(20px, 3.2vw, 46px);
+  height: clamp(6px, 0.85vw, 12px);
+  background: var(--rh-accent, #e31b23);
+  transform: skewX(-16deg);
+  border-radius: 2px;
+  box-shadow: 0 0 22px rgba(227, 27, 35, 0.42);
+  flex-shrink: 0;
+}
+
+.hero-word-hire {
+  background: linear-gradient(180deg, #f4242c 0%, #d4151e 65%, #a80f16 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+:root[data-theme="dark"] .hero-word-hire {
+  background: linear-gradient(180deg, #ff4750 0%, #f4242c 60%, #c8141c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
 }
 
 /* Real Robot Studio Stage in the Hero (supports left/right arrows & swipe drag) */

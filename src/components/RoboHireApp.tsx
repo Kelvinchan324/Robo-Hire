@@ -703,11 +703,20 @@ export function RoboHireApp() {
 
               <div className="hero-stage-overlay">
                 <div className="hero-editorial-row">
-                  <h1 className="hero-display-word">ROBO-HIRE</h1>
+                  <h1 className="hero-display-word" aria-label="ROBO-HIRE">
+                    <span className="hero-word-robo">ROBO</span>
+                    <span className="hero-word-dash" aria-hidden="true" />
+                    <span className="hero-word-hire">HIRE</span>
+                  </h1>
                   <p className="hero-kicker-block">
-                    {locale === "en"
-                      ? "ROBOT RENTAL FOR HONG KONG · BY AIRB"
-                      : "香港機械人租賃 · AIRB"}
+                    <span className="hero-kicker-line" aria-hidden="true" />
+                    <span className="events-kicker-dot" aria-hidden="true" />
+                    <span>
+                      {locale === "en"
+                        ? "ROBOT RENTAL FOR HONG KONG · BY AIRB"
+                        : "香港機械人租賃 · AIRB"}
+                    </span>
+                    <span className="hero-kicker-line" aria-hidden="true" />
                   </p>
                 </div>
 
