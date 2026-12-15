@@ -6,7 +6,7 @@ import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Locale } from "@/config/site";
 import { pickText, tLocale } from "@/utils/zhConvert";
 
-export type SimRobotId = "aloha" | "go2" | "so101" | "microduck" | "pupper";
+export type SimRobotId = "aloha" | "openduck" | "go2" | "so101" | "microduck" | "pupper";
 type SimActionId =
   | "drive"
   | "crouch"
@@ -43,14 +43,14 @@ interface RobotMeta {
   actions: Array<{ id: SimActionId; en: string; zh: string }>;
 }
 
-// Strict Tallest -> Shortest 5-robot lineup beside Unitree G1 Ref (1.70m / 1.25m at x = -1.62m)
+// Strict Tallest -> Shortest 6-robot lineup beside Unitree G1 Ref (1.70m / 1.25m at x = -1.62m)
 const LINEUP_META: RobotMeta[] = [
   {
     id: "aloha",
     shortName: "Aloha Mini",
     heightLabel: "1.06m",
     heightM: 1.06,
-    slotX: -0.82,
+    slotX: -0.96,
     facingYaw: 0, // Aloha URDF true front (slotted rail + arms) is -Y -> Three.js +Z with yaw = 0
     ringInner: 0.25,
     ringOuter: 0.275,
@@ -64,11 +64,30 @@ const LINEUP_META: RobotMeta[] = [
     ],
   },
   {
+    id: "openduck",
+    shortName: "Open Duck",
+    heightLabel: "0.42m",
+    heightM: 0.42,
+    slotX: -0.34,
+    facingYaw: -Math.PI / 2,
+    ringInner: 0.16,
+    ringOuter: 0.18,
+    focusDist: 1.25,
+    focusY: 0.22,
+    isDeveloping: true,
+    actions: [
+      { id: "drive", en: "Stand / Drive", zh: "站立 / 遙控" },
+      { id: "wave", en: "BDX Greet", zh: "BDX 打招呼" },
+      { id: "crouch", en: "Crouch", zh: "蹲下" },
+      { id: "hop", en: "Hop", zh: "跳躍" },
+    ],
+  },
+  {
     id: "go2",
     shortName: "Go2 Pro",
     heightLabel: "0.40m",
     heightM: 0.4,
-    slotX: -0.02,
+    slotX: 0.26,
     facingYaw: -Math.PI / 2, // MuJoCo +X -> Three.js +X -> rotate -PI/2 to face +Z
     ringInner: 0.34,
     ringOuter: 0.365,
@@ -86,7 +105,7 @@ const LINEUP_META: RobotMeta[] = [
     shortName: "SO-101 Arm",
     heightLabel: "0.35m",
     heightM: 0.35,
-    slotX: 0.62,
+    slotX: 0.86,
     facingYaw: -Math.PI / 2,
     ringInner: 0.16,
     ringOuter: 0.18,
@@ -104,7 +123,7 @@ const LINEUP_META: RobotMeta[] = [
     shortName: "Microduck",
     heightLabel: "0.27m",
     heightM: 0.27,
-    slotX: 1.16,
+    slotX: 1.36,
     facingYaw: -Math.PI / 2,
     ringInner: 0.13,
     ringOuter: 0.15,
@@ -123,7 +142,7 @@ const LINEUP_META: RobotMeta[] = [
     shortName: "Pupper V3",
     heightLabel: "0.25m",
     heightM: 0.25,
-    slotX: 1.66,
+    slotX: 1.84,
     facingYaw: -Math.PI / 2,
     ringInner: 0.19,
     ringOuter: 0.21,
@@ -162,6 +181,41 @@ const ROBOT_ASSETS: Record<SimRobotId, { dir: string; files: string[] }> = {
       "meshes/right_link4.STL",
       "meshes/right_link5.STL",
       "meshes/right_link6.STL",
+    ],
+  },
+  openduck: {
+    dir: "openduck",
+    files: [
+      "scene.xml",
+      "open_duck_mini_v2.xml",
+      "assets/antenna.stl",
+      "assets/body_back.stl",
+      "assets/body_front.stl",
+      "assets/body_middle_bottom.stl",
+      "assets/body_middle_top.stl",
+      "assets/foot_bottom_pla.stl",
+      "assets/foot_bottom_tpu.stl",
+      "assets/foot_side.stl",
+      "assets/foot_top.stl",
+      "assets/head.stl",
+      "assets/head_bot_sheet.stl",
+      "assets/head_pitch_to_yaw.stl",
+      "assets/head_yaw_to_roll.stl",
+      "assets/left_antenna_holder.stl",
+      "assets/left_cache.stl",
+      "assets/left_knee_to_ankle_left_sheet.stl",
+      "assets/left_knee_to_ankle_right_sheet.stl",
+      "assets/left_roll_to_pitch.stl",
+      "assets/leg_spacer.stl",
+      "assets/neck_left_sheet.stl",
+      "assets/neck_right_sheet.stl",
+      "assets/right_antenna_holder.stl",
+      "assets/right_cache.stl",
+      "assets/right_roll_to_pitch.stl",
+      "assets/roll_motor_bottom.stl",
+      "assets/roll_motor_top.stl",
+      "assets/trunk_bottom.stl",
+      "assets/trunk_top.stl",
     ],
   },
   go2: {
@@ -281,6 +335,12 @@ const GO2_KP = [80, 95, 110, 80, 95, 110, 80, 95, 110, 80, 95, 110];
 const GO2_KD = [3.0, 3.6, 4.2, 3.0, 3.6, 4.2, 3.0, 3.6, 4.2, 3.0, 3.6, 4.2];
 const GO2_TAU = [23.7, 23.7, 45.43, 23.7, 23.7, 45.43, 23.7, 23.7, 45.43, 23.7, 23.7, 45.43];
 const DIAG_PHASE = [0, 0.5, 0.5, 0];
+
+const OPEN_DUCK_STAND_Q = [
+  0, 0, -0.2, 0.42, -0.22,
+  0.08, -0.08, 0, 0,
+  0, 0, 0.2, -0.42, 0.22,
+];
 
 // Microduck official STAND & FOLD keyframes
 const DUCK_STAND_Q = [
@@ -738,9 +798,11 @@ export function UnitreeGo2MujocoSim({
         }
 
         setLoadMsg(
-          curLoc === "en"
-            ? "Loading all 5 CAD robot models (Aloha Mini · Go2 Pro · SO-101 · Microduck · Pupper V3)..."
-            : "正在載入全部 5 款機械人 CAD 模型（Aloha Mini · Go2 Pro · SO-101 · Microduck · Pupper V3）..."
+          tLocale(
+            curLoc,
+            "Loading all 6 CAD robot models (Aloha Mini · Open Duck · Go2 Pro · SO-101 · Microduck · Pupper V3)...",
+            "正在載入全部 6 款機械人 CAD 模型（Aloha Mini · Open Duck · Go2 Pro · SO-101 · Microduck · Pupper V3）..."
+          )
         );
 
         await Promise.all(
@@ -958,7 +1020,7 @@ export function UnitreeGo2MujocoSim({
                 lum < 0.08 ? 0.14 : b
               );
               const isPrinted =
-                meta.id === "microduck" || meta.id === "pupper" || meta.id === "so101";
+                meta.id === "microduck" || meta.id === "openduck" || meta.id === "pupper" || meta.id === "so101";
               material = new THREE.MeshStandardMaterial({
                 color,
                 roughness: isPrinted
@@ -1041,6 +1103,12 @@ export function UnitreeGo2MujocoSim({
                 data.qpos[7 + leg * 3 + 2] = go2StandCalf;
               }
               for (let i = 0; i < 12; i++) data.ctrl[i] = 0;
+            } else if (meta.id === "openduck") {
+              mujoco.mj_resetDataKeyframe(model, data, 0);
+              for (let i = 0; i < 14; i++) {
+                data.qpos[7 + i] = OPEN_DUCK_STAND_Q[i];
+                data.ctrl[i] = OPEN_DUCK_STAND_Q[i];
+              }
             } else if (meta.id === "microduck") {
               mujoco.mj_resetDataKeyframe(model, data, 1);
               for (let i = 0; i < 14; i++) {
@@ -1392,6 +1460,124 @@ export function UnitreeGo2MujocoSim({
           for (let i = 0; i < 12; i++) {
             const tau = GO2_KP[i] * (qDesGo2[i] - data.qpos[7 + i]) - GO2_KD[i] * data.qvel[6 + i];
             data.ctrl[i] = clamp(tau, -GO2_TAU[i], GO2_TAU[i]);
+          }
+        };
+
+        const stepOpenDuck = (
+          inst: SimRobotInstance,
+          dtStep: number,
+          act: SimActionId,
+          cmdFwd: number,
+          cmdYaw: number
+        ) => {
+          const { data, state } = inst;
+          const t = data.time;
+          const qDes = [...OPEN_DUCK_STAND_Q];
+          const wx = data.qvel[3];
+          const wy = data.qvel[4];
+
+          let lRoll = 0;
+          let rRoll = 0;
+          let lLift = 0;
+          let rLift = 0;
+          let lStride = 0;
+          let rStride = 0;
+
+          const isDriving =
+            act === "drive" && (Math.abs(cmdFwd) > 0.01 || Math.abs(cmdYaw) > 0.01);
+          const targetBlend = isDriving ? 1 : 0;
+          state.walkBlend +=
+            (targetBlend - state.walkBlend) * Math.min(1, dtStep * (isDriving ? 5.0 : 12.0));
+
+          if (state.walkBlend > 0.01) {
+            state.phase = (state.phase + dtStep * 2.2) % 1.0;
+            const p = state.phase;
+            const th = 2 * Math.PI * p;
+            const wb = state.walkBlend;
+
+            const sway = -0.12 * Math.sin(th) * wb;
+            lRoll += sway;
+            rRoll += sway;
+
+            const swingL = Math.max(0, Math.sin(th));
+            const swingR = Math.max(0, -Math.sin(th));
+            lLift += 0.28 * swingL * wb;
+            rLift += 0.28 * swingR * wb;
+            lStride += 0.22 * Math.cos(th) * Math.sign(cmdFwd || 1) * wb;
+            rStride -= 0.22 * Math.cos(th) * Math.sign(cmdFwd || 1) * wb;
+
+            qDes[0] += cmdYaw * 0.14 * Math.sin(th) * wb;
+            qDes[9] += cmdYaw * 0.14 * Math.sin(th) * wb;
+            qDes[7] += clamp(cmdYaw * 0.35, -0.45, 0.45);
+            qDes[8] += -0.12 * Math.sin(th) * wb;
+
+            const yawNow = Math.atan2(
+              2 * (data.qpos[3] * data.qpos[6] + data.qpos[4] * data.qpos[5]),
+              1 - 2 * (data.qpos[5] * data.qpos[5] + data.qpos[6] * data.qpos[6])
+            );
+            const vDes = cmdFwd * 0.28 * wb;
+            data.qvel[0] += (Math.cos(yawNow) * vDes - data.qvel[0]) * Math.min(1, dtStep * 7.5);
+            data.qvel[1] += (Math.sin(yawNow) * vDes - data.qvel[1]) * Math.min(1, dtStep * 7.5);
+            data.qvel[5] += (cmdYaw * 1.15 * wb - data.qvel[5]) * Math.min(1, dtStep * 8.0);
+          } else if (act === "crouch") {
+            const c = 0.5 + 0.5 * Math.sin(t * 2.0);
+            lLift += 0.36 * c;
+            rLift += 0.36 * c;
+            qDes[5] += 0.24 * c;
+            qDes[6] -= 0.18 * c;
+          } else if (act === "hop") {
+            const hPhase = (t * 1.7) % 1.0;
+            const dip = hPhase < 0.35 ? Math.sin((hPhase / 0.35) * Math.PI) : 0;
+            lLift += 0.32 * dip;
+            rLift += 0.32 * dip;
+            if (hPhase >= 0.32 && hPhase < 0.32 + dtStep * 1.7 && data.qpos[2] < 0.245) {
+              data.qvel[2] = 0.95;
+            }
+            qDes[6] = -0.22 * Math.sin(hPhase * Math.PI);
+          } else if (act === "wave") {
+            // Expressive BDX-style head nod, yaw look-around & playful tilt
+            qDes[5] += 0.18 * Math.sin(t * 2.6);
+            qDes[6] += -0.24 * Math.sin(t * 3.4);
+            qDes[7] += 0.65 * Math.sin(t * 1.9);
+            qDes[8] += 0.28 * Math.sin(t * 2.8);
+            const bob = 0.08 * (0.5 + 0.5 * Math.sin(t * 2.6));
+            lLift += bob;
+            rLift += bob;
+          } else {
+            data.qvel[0] *= 0.9;
+            data.qvel[1] *= 0.9;
+            data.qvel[5] *= 0.9;
+            qDes[7] += 0.18 * Math.sin(t * 0.9);
+            qDes[8] += 0.07 * Math.sin(t * 1.3);
+          }
+
+          qDes[1] += lRoll;
+          qDes[2] -= lLift * 0.85 - lStride;
+          qDes[3] += lLift * 1.65;
+          qDes[4] -= lLift * 0.8 + lStride * 0.45;
+
+          qDes[10] += rRoll;
+          qDes[11] += rLift * 0.85 - rStride;
+          qDes[12] -= rLift * 1.65;
+          qDes[13] += rLift * 0.8 + rStride * 0.45;
+
+          const [ex, ey] = uprightBodyError(
+            data.qpos[3],
+            data.qpos[4],
+            data.qpos[5],
+            data.qpos[6]
+          );
+          data.qvel[3] += (ex * 65 - wx * 8.5) * dtStep;
+          data.qvel[4] += (ey * 65 - wy * 8.5) * dtStep;
+          if (act !== "hop") {
+            const targetZ = act === "crouch" ? 0.185 : 0.218;
+            if (data.qpos[2] < targetZ - 0.015) {
+              data.qvel[2] += ((targetZ - data.qpos[2]) * 60 - data.qvel[2] * 7.5) * dtStep;
+            }
+          }
+
+          for (let i = 0; i < 14; i++) {
+            data.ctrl[i] = qDes[i];
           }
         };
 
@@ -1959,6 +2145,7 @@ export function UnitreeGo2MujocoSim({
                 const rYaw = isAct ? cmdYaw : 0;
                 if (inst.meta.id === "go2") stepGo2(inst, stepDt, rAct, rFwd, rYaw);
                 else if (inst.meta.id === "so101") stepSo101(inst, stepDt, rAct, rFwd, rYaw);
+                else if (inst.meta.id === "openduck") stepOpenDuck(inst, stepDt, rAct, rFwd, rYaw);
                 else if (inst.meta.id === "microduck") stepMicroduck(inst, stepDt, rAct, rFwd, rYaw);
                 else if (inst.meta.id === "pupper") stepPupper(inst, stepDt, rAct, rFwd, rYaw);
                 else stepAloha(inst, rAct, rFwd, rYaw);

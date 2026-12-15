@@ -1,0 +1,16 @@
+<mujoco model="open_duck_mini_v2_scene">
+  <include file="open_duck_mini_v2.xml"/>
+
+  <statistic center="0 0 0.2" extent="0.6"/>
+
+  <worldbody>
+    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <geom name="floor" size="0 0 0.05" type="plane" friction="1.2 0.005 0.0001"/>
+  </worldbody>
+
+  <keyframe>
+    <key name="home"
+      qpos="0 0 0.22 1 0 0 0  0 0 -0.20 0.42 -0.22  0.08 -0.08 0 0  0 0 0.20 -0.42 0.22"
+      ctrl="0 0 -0.20 0.42 -0.22  0.08 -0.08 0 0  0 0 0.20 -0.42 0.22"/>
+  </keyframe>
+</mujoco>

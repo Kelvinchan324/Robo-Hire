@@ -33,6 +33,7 @@ function formatDateDMY(iso: string) {
 
 function toSimRobotId(robotId: string): SimRobotId {
   if (robotId === "aloha-mini") return "aloha";
+  if (robotId === "open-duck-mini") return "openduck";
   if (robotId === "so101-arm") return "so101";
   if (robotId === "microduck-replica") return "microduck";
   if (robotId === "pupper-v3") return "pupper";
@@ -769,8 +770,11 @@ export function RoboHireApp() {
                 robot={simRobot}
                 onRobotChange={setSimRobot}
                 onBookRobot={(r) => {
-                  if (r === "pupper") {
-                    setDevWaitlist((prev) => ({ ...prev, "pupper-v3": true }));
+                  if (r === "pupper" || r === "openduck") {
+                    setDevWaitlist((prev) => ({
+                      ...prev,
+                      [r === "openduck" ? "open-duck-mini" : "pupper-v3"]: true,
+                    }));
                     setBookingStep(3);
                   } else {
                     const key =
