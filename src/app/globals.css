@@ -4029,7 +4029,7 @@ dialog.spec-dialog::backdrop {
     flex-shrink: 0;
   }
 
-  /* Single-row horizontally swipeable robot switcher pill */
+  /* Crisp 3x2 grid robot switcher — all 6 robots visible with zero clipping */
   .hero-bottom-dock {
     flex-direction: column;
     align-items: stretch;
@@ -4038,25 +4038,31 @@ dialog.spec-dialog::backdrop {
   }
 
   .hero-bottom-dock .glass-pill {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    scrollbar-width: none;
-    -webkit-overflow-scrolling: touch;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     width: 100%;
-    padding: 4px;
+    padding: 5px;
     gap: 4px;
-    border-radius: 999px;
-  }
-
-  .hero-bottom-dock .glass-pill::-webkit-scrollbar {
-    display: none;
+    border-radius: 18px;
+    overflow: visible;
   }
 
   .hero-bottom-dock .pill-switch-btn {
-    flex: 0 0 auto;
-    padding: 7px 12px;
-    font-size: 0.74rem;
-    white-space: nowrap;
+    width: 100%;
+    min-width: 0;
+    justify-content: center;
+    text-align: center;
+    padding: 6px 5px;
+    font-size: 0.65rem;
+    line-height: 1.15;
+    gap: 4px;
+    white-space: normal;
+    border-radius: 12px;
+  }
+
+  .hero-bottom-dock .pill-dev-tag {
+    font-size: 0.56rem;
+    padding: 1px 4px;
   }
 
   /* Side-by-side primary hero CTA row */
