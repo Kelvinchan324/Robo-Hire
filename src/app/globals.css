@@ -3872,3 +3872,312 @@ dialog.spec-dialog::backdrop {
 }
 @media print { .airb-loading { display: none; } }
 .airb-loading[data-leaving="true"] { animation: airb-dismiss .27s ease-out forwards; pointer-events: none; }
+
+/* ==========================================================================
+   Dedicated Mobile Phone Layout (<= 768px) — Desktop (> 768px) Untouched
+   ========================================================================== */
+@media (max-width: 768px) {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
+  /* 1. Clean 2-Row Floating Mobile Header (Zero Clipping) */
+  .site-header {
+    padding: 8px 8px 0;
+  }
+
+  .header-bar {
+    flex-wrap: wrap;
+    width: 100%;
+    max-width: 100%;
+    padding: 8px 10px;
+    gap: 8px;
+    border-radius: 22px;
+  }
+
+  .brand-link {
+    order: 1;
+    gap: 7px;
+  }
+
+  .brand-link .rh-robot-mark {
+    width: 28px;
+    height: 28px;
+  }
+
+  .brand-link .rh-wordmark-svg {
+    height: 14px;
+    width: auto;
+  }
+
+  .header-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 5px;
+  }
+
+  .header-drop-trigger {
+    height: 30px;
+    padding: 0 8px;
+    font-size: 0.72rem;
+    gap: 3px;
+  }
+
+  .header-cta {
+    padding: 6px 11px;
+    font-size: 0.74rem;
+  }
+
+  .page-tabs {
+    order: 3;
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 3px;
+    padding: 3px;
+    border-radius: 14px;
+  }
+
+  .page-tab-btn,
+  .page-tab-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 7px 3px;
+    font-size: 0.69rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  /* 2. Mobile Hero: Clean Spacing, Single-Line Kicker & Swipeable Dock */
+  .editorial-hero {
+    min-height: 100svh;
+    height: auto;
+  }
+
+  .hero-stage-overlay {
+    padding: 112px 14px 72px;
+    gap: 10px;
+  }
+
+  .hero-editorial-row {
+    margin-top: 0;
+    gap: 6px;
+  }
+
+  .hero-display-word {
+    font-size: clamp(2.3rem, 11.4vw, 3.15rem);
+    gap: 8px;
+    letter-spacing: 0.04em;
+  }
+
+  .hero-word-dash {
+    width: 18px;
+    height: 5px;
+  }
+
+  .hero-kicker-block {
+    font-size: 0.6rem;
+    letter-spacing: 0.11em;
+    gap: 6px;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+  }
+
+  .hero-kicker-line {
+    display: none;
+  }
+
+  .hero-robot-showcase,
+  .hero-robot-showcase:has(.hero-duck) {
+    padding: 4px 36px 8px;
+  }
+
+  .hero-nav-arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .hero-nav-arrow.prev {
+    left: 2px;
+  }
+
+  .hero-nav-arrow.next {
+    right: 2px;
+  }
+
+  .hero-member .hero-duck {
+    height: clamp(148px, 42vw, 200px);
+  }
+
+  .hero-member-name {
+    min-height: 36px;
+    padding: 5px 9px;
+    gap: 6px;
+    font-size: 0.68rem;
+    line-height: 1.15;
+    text-align: left;
+    white-space: normal;
+    max-width: 100%;
+  }
+
+  .hero-member-name img {
+    width: 22px;
+    height: 22px;
+    flex-shrink: 0;
+  }
+
+  /* Single-row horizontally swipeable robot switcher pill */
+  .hero-bottom-dock {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+    width: 100%;
+  }
+
+  .hero-bottom-dock .glass-pill {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    width: 100%;
+    padding: 4px;
+    gap: 4px;
+    border-radius: 999px;
+  }
+
+  .hero-bottom-dock .glass-pill::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-bottom-dock .pill-switch-btn {
+    flex: 0 0 auto;
+    padding: 7px 12px;
+    font-size: 0.74rem;
+    white-space: nowrap;
+  }
+
+  /* Side-by-side primary hero CTA row */
+  .hero-cta-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+    gap: 8px !important;
+  }
+
+  .hero-cta-row .hero-action-pill {
+    width: 100%;
+    min-width: 0;
+    overflow: hidden;
+    justify-content: space-between;
+    padding: 8px 8px 8px 12px;
+    font-size: 0.72rem;
+    gap: 6px;
+  }
+
+  .hero-cta-row .hero-action-pill > span:first-child {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hero-cta-row .pill-arrow-circle {
+    width: 24px;
+    height: 24px;
+    font-size: 0.7rem;
+    flex-shrink: 0;
+  }
+
+  /* 3. Mobile Sections: Events, Rent a Robot, Fleet & Footer */
+  .section {
+    padding: 56px 0;
+  }
+
+  .events-eye-title {
+    font-size: clamp(1.55rem, 7.2vw, 2rem);
+  }
+
+  .events-dual-filters {
+    width: 100%;
+    gap: 8px;
+  }
+
+  .events-filter-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    max-width: 100%;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .events-filter-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .events-filter-btn {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 6px 11px;
+    font-size: 0.76rem;
+  }
+
+  .rent-stepper {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+    padding: 6px;
+  }
+
+  .rent-stepper-progress {
+    display: none;
+  }
+
+  .rent-step-tab {
+    padding: 9px 10px;
+  }
+
+  .book-panel {
+    padding: 18px 14px;
+  }
+
+  .picker-row {
+    padding: 11px 12px;
+    gap: 10px;
+  }
+
+  .picker-thumb-box {
+    width: 44px;
+    height: 44px;
+  }
+
+  /* 4. Mobile Floating Ask AI & Footer Clearance */
+  .ai-dock {
+    right: 12px;
+    bottom: 12px;
+  }
+
+  .ai-launcher {
+    padding: 8px 13px;
+    font-size: 0.76rem;
+    gap: 6px;
+  }
+
+  .ai-panel {
+    width: calc(100vw - 24px);
+    max-height: 70svh;
+  }
+
+  .site-footer {
+    padding: 40px 0 74px;
+  }
+
+  .footer-bottom {
+    padding: 18px 0 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+  }
+}

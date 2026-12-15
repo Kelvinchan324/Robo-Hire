@@ -973,7 +973,10 @@ export function RoboHireApp() {
                     ))}
                   </div>
 
-                  <div style={{ display: "inline-flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}>
+                  <div
+                    className="hero-cta-row"
+                    style={{ display: "inline-flex", flexWrap: "wrap", gap: "10px", alignItems: "center" }}
+                  >
                     <button
                       type="button"
                       className="hero-action-pill secondary-pill"
