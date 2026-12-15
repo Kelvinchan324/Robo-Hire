@@ -120,6 +120,8 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${jetbrainsMono.variable} ${notoSansTc.variable}`}
     >
       <head>
+        <link rel="preload" href="/images/airb-fleet.webp" as="image" media="(prefers-reduced-motion: no-preference)" />
+        <link rel="preload" href="/images/go2-hero.glb" as="fetch" crossOrigin="anonymous" media="(prefers-reduced-motion: no-preference)" />
         <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM Context for Robo-Hire" />
         <script
           dangerouslySetInnerHTML={{

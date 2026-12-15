@@ -3,9 +3,7 @@
 <!-- Onshape document_id: 64074dfcfa379b37d8a47762 -->
 <mujoco model="open_duck_mini_v2">
 
-  <option iterations="1" ls_iterations="5">
-    <flag eulerdamp="disable"/>
-  </option>
+  <option iterations="16" ls_iterations="8" integrator="implicitfast"/>
   <compiler angle="radian" meshdir="assets"/>
 
   <!-- <option noslip_iterations="1"/>

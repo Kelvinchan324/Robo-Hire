@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, FormEvent, PointerEvent as ReactPointerEvent, useEffect, useMemo, useRef, useState } from "react";
+import { HeroRobot } from "./HeroDuck";
 import { FlashlightController } from "@/components/FlashlightController";
 import { LocalAiAssistant } from "@/components/LocalAiAssistant";
 import { PastEventsTab } from "@/components/PastEventsTab";
@@ -15,9 +16,11 @@ import {
   FAQS,
   Locale,
   ROBOTS,
+  buildContactLinks,
   RobotItem,
   SITE_CONFIG,
 } from "@/config/site";
+
 
 type ThemePreference = "system" | "light" | "dark";
 type ResolvedTheme = "light" | "dark";
@@ -29,6 +32,13 @@ function formatDateDMY(iso: string) {
   const [y, m, d] = iso.split("-");
   if (!y || !m || !d) return "";
   return `${d}/${m}/${y.slice(-2)}`;
+}
+
+const RENTAL_ROBOTS = ROBOTS.filter((robot) => robot.status !== "developing");
+
+// Adjacent catalog entries share a slide. Navigation selects its first robot.
+function nextPair(index: number, direction: number) {
+  return (index - index % 2 + direction * 2 + ROBOTS.length) % ROBOTS.length;
 }
 
 function toSimRobotId(robotId: string): SimRobotId {
@@ -75,6 +85,45 @@ export function RoboHireApp() {
   const [activeTab, setActiveTab] = useState<PageTab>("showcase");
   const [inBookSection, setInBookSection] = useState(false);
   const [simRobot, setSimRobot] = useState<SimRobotId>("go2");
+  const [loading, setLoading] = useState(true);
+  const [introPlayed, setIntroPlayed] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const readyModels = useRef(new Set<SimRobotId>());
+  const [pairReady, setPairReady] = useState(false);
+  useEffect(() => {
+    if (!loading) return;
+    const image = new Image();
+    let timer: number | undefined;
+    let cancelled = false;
+    image.src = "/images/airb-fleet.webp";
+    image.decode().then(() => {
+      if (!cancelled) timer = window.setTimeout(() => setIntroPlayed(true), 3600);
+    }).catch(() => { if (!cancelled) setIntroPlayed(true); });
+    const limit = window.setTimeout(() => setLeaving(true), 5500);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(limit);
+    };
+  }, [loading]);
+  const reportReady = useCallback((id: SimRobotId) => {
+    readyModels.current.add(id);
+    if (readyModels.current.size >= 2) setPairReady(true);
+  }, []);
+  useEffect(() => {
+    if (!loading) return;
+    if (activeTab !== "showcase" || location.hash || matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setLoading(false);
+      return;
+    }
+    if (!leaving) {
+      if (pairReady && introPlayed) setLeaving(true);
+      return;
+    }
+    const timer = window.setTimeout(() => setLoading(false), 280);
+    return () => window.clearTimeout(timer);
+  }, [loading, leaving, pairReady, introPlayed, activeTab]);
+
   const [heroRobotIdx, setHeroRobotIdx] = useState(0);
   const [heroSlideDir, setHeroSlideDir] = useState<1 | -1>(1);
   const [heroDragX, setHeroDragX] = useState(0);
@@ -262,8 +311,8 @@ export function RoboHireApp() {
   }, [durationTier, startDate, endDate]);
 
   const selection = useMemo(() => {
-    const robotLines = ROBOTS.filter(
-      (r) => r.status !== "developing" && (quantities[r.id] || 0) > 0
+    const robotLines = RENTAL_ROBOTS.filter(
+      (r) => (quantities[r.id] || 0) > 0
     ).map((r) => ({ robot: r, qty: quantities[r.id] || 0 }));
 
     const addonLines = ADDONS.filter((a) => a.required || selectedAddons[a.id]);
@@ -273,14 +322,14 @@ export function RoboHireApp() {
   }, [quantities, selectedAddons]);
 
   const selectHeroRobot = (idx: number) => {
-    setHeroSlideDir(idx >= heroRobotIdx ? 1 : -1);
+    if (Math.floor(idx / 2) !== Math.floor(heroRobotIdx / 2)) setHeroSlideDir(idx >= heroRobotIdx ? 1 : -1);
     setHeroRobotIdx(idx);
     setScanTick((n) => n + 1);
   };
 
   const stepHeroRobot = (delta: 1 | -1) => {
     setHeroSlideDir(delta);
-    setHeroRobotIdx((prev) => (prev + delta + ROBOTS.length) % ROBOTS.length);
+    setHeroRobotIdx((prev) => nextPair(prev, delta));
     setScanTick((n) => n + 1);
   };
 
@@ -357,11 +406,11 @@ export function RoboHireApp() {
       if (window.scrollY > 440) return;
       if (e.key === "ArrowRight") {
         setHeroSlideDir(1);
-        setHeroRobotIdx((prev) => (prev + 1) % ROBOTS.length);
+        setHeroRobotIdx((prev) => nextPair(prev, 1));
         setScanTick((n) => n + 1);
       } else if (e.key === "ArrowLeft") {
         setHeroSlideDir(-1);
-        setHeroRobotIdx((prev) => (prev - 1 + ROBOTS.length) % ROBOTS.length);
+        setHeroRobotIdx((prev) => nextPair(prev, -1));
         setScanTick((n) => n + 1);
       }
     };
@@ -471,13 +520,9 @@ export function RoboHireApp() {
     setSubmittedRef(`RH-${Math.floor(100000 + Math.random() * 900000)}`);
   };
 
-  const whatsappHref = `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(
-    buildSummaryText(submittedRef || undefined)
-  )}`;
-
-  const mailtoHref = `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(
-    `ROBO-HIRE Robot Rental Inquiry${organization ? ` - ${organization}` : ""}`
-  )}&body=${encodeURIComponent(buildSummaryText(submittedRef || undefined))}`;
+  const { whatsappHref, mailtoHref } = buildContactLinks(
+    buildSummaryText(submittedRef || undefined), organization
+  );
 
   const handleCopySummary = async () => {
     try {
@@ -490,6 +535,7 @@ export function RoboHireApp() {
   };
 
   const heroRobot = ROBOTS[heroRobotIdx];
+  const pairStart = heroRobotIdx - heroRobotIdx % 2;
 
   // Crisp one-word guidance per step with live compact status hint
   const activeWaitlistRobots = ROBOTS.filter((r) => r.status === "developing" && devWaitlist[r.id]);
@@ -558,6 +604,19 @@ export function RoboHireApp() {
   return (
     <>
       <FlashlightController />
+      {loading && (
+        <div className="airb-loading" data-leaving={leaving} role="status" aria-label={tLocale(locale,"Loading robots","正在載入機器人")}>
+          <div className="airb-orbit" aria-hidden="true">
+            <div className="airb-hub"><RoboHireMark size={100} /></div>
+            {["go2","microduck","openduck","pupper","so101","aloha"].map((id,i) => (
+              <span key={id} style={{
+                transform: `rotate(${i*60}deg) translateX(155%) rotate(${-i*60}deg)`,
+                backgroundPositionX: `${i*20}%`
+              }} />
+            ))}
+          </div>
+        </div>
+      )}
 
       <a href="#main-content" className="skip-link visually-hidden">
         {tLocale(locale, "Skip to main content", "跳至主要內容")}
@@ -849,7 +908,7 @@ export function RoboHireApp() {
                   <button
                     type="button"
                     className="hero-nav-arrow prev"
-                    aria-label={tLocale(locale, "Previous robot", "上一款機械人")}
+                    aria-label={tLocale(locale, "Previous robot pair", "上一組機器人")}
                     onClick={() => stepHeroRobot(-1)}
                   >
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -858,44 +917,34 @@ export function RoboHireApp() {
                   </button>
 
                   <div
-                    className={`hero-photo-track ${heroRobot.detailImage ? "has-detail-inset" : ""}`}
+                    className="hero-photo-track hero-pair"
                     style={{
                       transform: heroDragX !== 0 ? `translate3d(${heroDragX}px, 0, 0)` : undefined,
                       transition: heroDragging ? "none" : "transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)",
                     }}
                   >
-                    <img
-                      key={heroRobot.id}
-                      src={heroRobot.image}
-                      alt={pickText(heroRobot.imageAlt, locale)}
-                      className={`hero-real-photo ${heroRobot.isScenePhoto ? "is-scene-photo" : ""} ${heroSlideDir > 0 ? "slide-from-right" : "slide-from-left"}`}
-                      draggable={false}
-                      fetchPriority="high"
-                    />
-                    {heroRobot.detailImage && (
-                      <figure
-                        key={`${heroRobot.id}-detail`}
-                        className={`hero-detail-inset ${heroSlideDir > 0 ? "slide-from-right" : "slide-from-left"}`}
-                      >
-                        <img
-                          src={heroRobot.detailImage}
-                          alt={(heroRobot.detailImageAlt ? pickText(heroRobot.detailImageAlt, locale) : undefined) ?? pickText(heroRobot.imageAlt, locale)}
-                          draggable={false}
-                        />
-                        {heroRobot.detailCaption && (
-                          <figcaption className="mono">
-                            <span className="events-kicker-dot" aria-hidden="true" />
-                            <span>{pickText(heroRobot.detailCaption, locale)}</span>
-                          </figcaption>
-                        )}
-                      </figure>
-                    )}
+                    {ROBOTS.slice(pairStart, pairStart + 2).map((robot, offset) => {
+                      const idx = pairStart + offset;
+                      const cadOnly = robot.id === "so101-arm";
+                      return (
+                        <div key={robot.id} className={`hero-member ${heroSlideDir > 0 ? "slide-from-right" : "slide-from-left"}`}>
+                          <HeroRobot onReady={reportReady} id={toSimRobotId(robot.id)}
+                            src={cadOnly ? "/images/so101-cad.png" : robot.image}
+                            alt={cadOnly ? robot.name + " CAD" : pickText(robot.imageAlt, locale)} />
+                          <button type="button" className="hero-member-name"
+                            aria-pressed={idx === heroRobotIdx} onClick={() => selectHeroRobot(idx)}>
+                            {!cadOnly && <img src={robot.image} alt="" draggable={false} />}
+                            {robot.name}
+                          </button>
+                        </div>
+                      );
+                    })}
                   </div>
 
                   <button
                     type="button"
                     className="hero-nav-arrow next"
-                    aria-label={tLocale(locale, "Next robot", "下一款機械人")}
+                    aria-label={tLocale(locale, "Next robot pair", "下一組機器人")}
                     onClick={() => stepHeroRobot(1)}
                   >
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -1063,14 +1112,13 @@ export function RoboHireApp() {
                       <div className="wizard-pane">
                         <h3 className="wizard-q">{tLocale(locale, "Robots", "機械人")}</h3>
                         <div className="picker-list">
-                          {ROBOTS.map((r) => {
-                            const isDeveloping = r.status === "developing";
-                            const qty = isDeveloping ? 0 : quantities[r.id] || 0;
-                            const isOn = isDeveloping ? Boolean(devWaitlist[r.id]) : qty > 0;
+                          {RENTAL_ROBOTS.map((r) => {
+                            const qty = quantities[r.id] || 0;
+                            const isOn = qty > 0;
                             return (
                               <div
                                 key={r.id}
-                                className={`picker-row ${isOn ? "active" : ""} ${isDeveloping ? "developing" : ""}`}
+                                className={`picker-row ${isOn ? "active" : ""}`}
                               >
                                 <div className="picker-left">
                                   <div className="picker-thumb-box">
@@ -1085,15 +1133,13 @@ export function RoboHireApp() {
                                       style={{ fontSize: "0.75rem", color: "var(--ink-secondary)" }}
                                     >
                                       {ROBOT_HEIGHT_BADGE[r.id]} ·{" "}
-                                      {isDeveloping
-                                        ? tLocale(locale, "Developing", "開發中")
-                                        : tLocale(locale, "Ready", "供應中")}
+                                      {tLocale(locale, "Ready", "供應中")}
                                     </span>
                                   </div>
                                 </div>
 
                                 <div style={{ display: "inline-flex", alignItems: "center", gap: "10px" }}>
-                                  {!isDeveloping && qty > 0 && (
+                                  {isOn && (
                                     <div className="qty-control" aria-label={`${r.name} quantity`}>
                                       <button
                                         type="button"
@@ -1120,12 +1166,7 @@ export function RoboHireApp() {
                                     role="switch"
                                     aria-checked={isOn}
                                     className={`toggle-switch ${isOn ? "on" : ""}`}
-                                    onClick={() => {
-                                      if (isDeveloping) {
-                                        setDevWaitlist((prev) => ({ ...prev, [r.id]: !prev[r.id] }));
-                                      }
-                                      else toggleRobotInEstimator(r.id);
-                                    }}
+                                    onClick={() => toggleRobotInEstimator(r.id)}
                                     aria-label={r.name}
                                   >
                                     <span className="toggle-knob" />
@@ -1534,6 +1575,10 @@ export function RoboHireApp() {
                           {activeWaitlistRobots.map((r) => (
                             <div key={r.id} className="quote-line" style={{ color: "#b45309" }}>
                               <span>{r.name}</span>
+                              <button type="button" className="btn btn-outline btn-sm"
+                                onClick={() => setDevWaitlist(prev => ({ ...prev, [r.id]: false }))}>
+                                {tLocale(locale, "Remove", "移除")}
+                              </button>
                               <span className="mono">{tLocale(locale, "Waitlist", "早鳥")}</span>
                             </div>
                           ))}

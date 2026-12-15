@@ -51,34 +51,34 @@
         <joint name="wheel3" type="hinge" axis="-0.015476 -0.99988 0" damping="0.2" armature="0.002"/>
         <geom type="mesh" mesh="wheel3" material="aloha_dark" group="2" contype="0" conaffinity="0"/>
       </body>
-      <body name="vertical_link" pos="-0.001045 -0.067891 0.064" quat="1.000000 0.000000 0.000000 0.000000">
+      <body name="vertical_link" gravcomp="1" pos="-0.001045 -0.067891 0.064" quat="1.000000 0.000000 0.000000 0.000000">
         <inertial pos="-0.000281866140488002 0.00785823838067955 0.630167237552405" mass="1.1335" diaginertia="0.002 0.002 0.002"/>
         <joint name="vertical_move" type="slide" axis="0 0 1" range="-0.12 0.28" damping="12" armature="0.02"/>
         <geom type="mesh" mesh="vertical_link" material="aloha_rail" group="2" contype="0" conaffinity="0"/>
-        <body name="left_base" pos="0.15726 0.026474 0.68821" quat="0.706633 0.707555 -0.004221 -0.004215">
+        <body name="left_base" gravcomp="1" pos="0.15726 0.026474 0.68821" quat="0.706633 0.707555 -0.004221 -0.004215">
           <inertial pos="-6.47167646904735E-05 0.0317790321031433 0.0165976346519832" mass="0.1981" diaginertia="0.002 0.002 0.002"/>
           <geom type="mesh" mesh="left_base" material="aloha_arm_dark" group="2" contype="0" conaffinity="0"/>
-          <body name="left_link1" pos="-9.9427E-05 0.065387 0.045495" quat="0.706633 -0.707555 0.004220 0.004215">
+          <body name="left_link1" gravcomp="1" pos="-9.9427E-05 0.065387 0.045495" quat="0.706633 -0.707555 0.004220 0.004215">
             <inertial pos="0.000121106970690763 -0.0313187111675913 0.0119674003207884" mass="0.1247" diaginertia="0.002 0.002 0.002"/>
             <joint name="left_joint1" type="hinge" axis="0.00011908 0.0099879 -0.99995" range="-2.4 2.4" damping="0.35" armature="0.005"/>
             <geom type="mesh" mesh="left_link1" material="aloha_arm_dark" group="2" contype="0" conaffinity="0"/>
-            <body name="left_link2" pos="-0.0172799395963306 -0.0311811002780606 0.0539361523404946" quat="1.000000 0.000000 0.000000 0.000000">
+            <body name="left_link2" gravcomp="1" pos="-0.0172799395963306 -0.0311811002780606 0.0539361523404946" quat="1.000000 0.000000 0.000000 0.000000">
               <inertial pos="0.019956873522225 0.0742856296056551 0.00422113879640418" mass="0.1600" diaginertia="0.002 0.002 0.002"/>
               <joint name="left_joint2" type="hinge" axis="0.999994864047587 -0.00320379392081127 8.70801950002401E-05" range="-2.4 2.4" damping="0.35" armature="0.005"/>
               <geom type="mesh" mesh="left_link2" material="aloha_arm_light" group="2" contype="0" conaffinity="0"/>
-              <body name="left_link3" pos="0.0028523 0.11238 0.028829" quat="1.000000 0.000000 0.000000 0.000000">
+              <body name="left_link3" gravcomp="1" pos="0.0028523 0.11238 0.028829" quat="1.000000 0.000000 0.000000 0.000000">
                 <inertial pos="0.0188635530589078 -0.0764818324673495 0.000740365189654368" mass="0.1355" diaginertia="0.002 0.002 0.002"/>
                 <joint name="left_joint3" type="hinge" axis="0.99996 -0.0032908 0.0088132" range="-2.4 2.4" damping="0.35" armature="0.005"/>
                 <geom type="mesh" mesh="left_link3" material="aloha_arm_light" group="2" contype="0" conaffinity="0"/>
-                <body name="left_link4" pos="0.00048209729405399 -0.134148581563103 0.00362381075655138" quat="1.000000 0.000000 0.000000 0.000000">
+                <body name="left_link4" gravcomp="1" pos="0.00048209729405399 -0.134148581563103 0.00362381075655138" quat="1.000000 0.000000 0.000000 0.000000">
                   <inertial pos="0.0279838202754113 -0.0363068236889853 0.000384829033235112" mass="0.0743" diaginertia="0.002 0.002 0.002"/>
                   <joint name="left_joint4" type="hinge" axis="0.999774464019127 -0.0121028846500289 0.0174511110940406" range="-2.4 2.4" damping="0.35" armature="0.005"/>
                   <geom type="mesh" mesh="left_link4" material="aloha_arm_dark" group="2" contype="0" conaffinity="0"/>
-                  <body name="left_link5" pos="0.0197383915384675 -0.0617903364033804 -0.000262136225517406" quat="1.000000 0.000000 0.000000 0.000000">
+                  <body name="left_link5" gravcomp="1" pos="0.0197383915384675 -0.0617903364033804 -0.000262136225517406" quat="1.000000 0.000000 0.000000 0.000000">
                     <inertial pos="8.08393796061513E-05 -0.0263409418103688 -0.00560236977442241" mass="0.0992" diaginertia="0.002 0.002 0.002"/>
                     <joint name="left_joint5" type="hinge" axis="0.0119284594940202 0.999878198776736 0.0100647635386641" range="-2.4 2.4" damping="0.35" armature="0.005"/>
                     <geom type="mesh" mesh="left_link5" material="aloha_arm_light" group="2" contype="0" conaffinity="0"/>
-                    <body name="left_link6" pos="0.0187720220742788 -0.0238281541937461 0.0200035092438084" quat="1.000000 0.000000 0.000000 0.000000">
+                    <body name="left_link6" gravcomp="1" pos="0.0187720220742788 -0.0238281541937461 0.0200035092438084" quat="1.000000 0.000000 0.000000 0.000000">
                       <inertial pos="-0.0204038927902523 -0.00159758044103914 0.029746450173969" mass="0.0208" diaginertia="0.002 0.002 0.002"/>
                       <joint name="left_joint6" type="hinge" axis="-0.999889727846743 0.0120164296808642 -0.00872568417324989" range="-0.25 1.15" damping="0.35" armature="0.005"/>
                       <geom type="mesh" mesh="left_link6" material="aloha_arm_dark" group="2" contype="0" conaffinity="0"/>
@@ -89,30 +89,30 @@
             </body>
           </body>
         </body>
-        <body name="right_base" pos="-0.156575640990368 0.0302182544430658 0.688907726663402" quat="0.706648 0.707540 -0.004221 -0.004215">
+        <body name="right_base" gravcomp="1" pos="-0.156575640990368 0.0302182544430658 0.688907726663402" quat="0.706648 0.707540 -0.004221 -0.004215">
           <inertial pos="-6.47167852975139E-05 0.0317790320234692 0.0165976345779274" mass="0.1981" diaginertia="0.002 0.002 0.002"/>
           <geom type="mesh" mesh="right_base" material="aloha_arm_dark" group="2" contype="0" conaffinity="0"/>
-          <body name="right_link1" pos="-9.94268621290484E-05 0.0653870978342812 0.04549462735273" quat="0.706648 -0.707540 0.004221 0.004215">
+          <body name="right_link1" gravcomp="1" pos="-9.94268621290484E-05 0.0653870978342812 0.04549462735273" quat="0.706648 -0.707540 0.004221 0.004215">
             <inertial pos="0.000121106969499962 -0.0313187111595207 0.011967400309894" mass="0.1247" diaginertia="0.002 0.002 0.002"/>
             <joint name="right_joint1" type="hinge" axis="0.000119075661457425 0.00998790806073686 -0.999950112512398" range="-2.4 2.4" damping="0.35" armature="0.005"/>
             <geom type="mesh" mesh="right_link1" material="aloha_arm_dark" group="2" contype="0" conaffinity="0"/>
-            <body name="right_link2" pos="-0.0172799395963307 -0.0311811002780605 0.0539361523404946" quat="1.000000 0.000000 0.000000 0.000000">
+            <body name="right_link2" gravcomp="1" pos="-0.0172799395963307 -0.0311811002780605 0.0539361523404946" quat="1.000000 0.000000 0.000000 0.000000">
               <inertial pos="0.0199568735153524 0.0742856296207353 0.00422113879547792" mass="0.1600" diaginertia="0.002 0.002 0.002"/>
               <joint name="right_joint2" type="hinge" axis="0.999994864047587 -0.00320379392081127 8.70801950002401E-05" range="-2.4 2.4" damping="0.35" armature="0.005"/>
               <geom type="mesh" mesh="right_link2" material="aloha_arm_light" group="2" contype="0" conaffinity="0"/>
-              <body name="right_link3" pos="0.00285228244048635 0.112379078107107 0.0288286304493108" quat="1.000000 0.000000 0.000000 0.000000">
+              <body name="right_link3" gravcomp="1" pos="0.00285228244048635 0.112379078107107 0.0288286304493108" quat="1.000000 0.000000 0.000000 0.000000">
                 <inertial pos="0.0188635531409881 -0.0764818322790424 0.000740365178020785" mass="0.1355" diaginertia="0.002 0.002 0.002"/>
                 <joint name="right_joint3" type="hinge" axis="0.999955748189333 -0.00329083176439995 0.0088131770326472" range="-2.4 2.4" damping="0.35" armature="0.005"/>
                 <geom type="mesh" mesh="right_link3" material="aloha_arm_light" group="2" contype="0" conaffinity="0"/>
-                <body name="right_link4" pos="0.000482097294054018 -0.134148581563103 0.00362381075655149" quat="1.000000 0.000000 0.000000 0.000000">
+                <body name="right_link4" gravcomp="1" pos="0.000482097294054018 -0.134148581563103 0.00362381075655149" quat="1.000000 0.000000 0.000000 0.000000">
                   <inertial pos="0.0279838202822244 -0.0363068237772076 0.00038482906176196" mass="0.0743" diaginertia="0.002 0.002 0.002"/>
                   <joint name="right_joint4" type="hinge" axis="0.999774464019126 -0.0121028846500287 0.0174511110940404" range="-2.4 2.4" damping="0.35" armature="0.005"/>
                   <geom type="mesh" mesh="right_link4" material="aloha_arm_dark" group="2" contype="0" conaffinity="0"/>
-                  <body name="right_link5" pos="0.0197383915384675 -0.0617903364033804 -0.000262136225517295" quat="1.000000 0.000000 0.000000 0.000000">
+                  <body name="right_link5" gravcomp="1" pos="0.0197383915384675 -0.0617903364033804 -0.000262136225517295" quat="1.000000 0.000000 0.000000 0.000000">
                     <inertial pos="8.08398808658795E-05 -0.0263409414128249 -0.0056023692609708" mass="0.0992" diaginertia="0.002 0.002 0.002"/>
                     <joint name="right_joint5" type="hinge" axis="0.0119284594940119 0.999878198776736 0.0100647635386643" range="-2.4 2.4" damping="0.35" armature="0.005"/>
                     <geom type="mesh" mesh="right_link5" material="aloha_arm_light" group="2" contype="0" conaffinity="0"/>
-                    <body name="right_link6" pos="0.0187720220742787 -0.023828154193746 0.0200035092438087" quat="1.000000 0.000000 0.000000 0.000000">
+                    <body name="right_link6" gravcomp="1" pos="0.0187720220742787 -0.023828154193746 0.0200035092438087" quat="1.000000 0.000000 0.000000 0.000000">
                       <inertial pos="-0.0204038927575424 -0.00159758043417435 0.0297464502009193" mass="0.0208" diaginertia="0.002 0.002 0.002"/>
                       <joint name="right_joint6" type="hinge" axis="-0.999889727846743 0.0120164296808642 -0.00872568417324984" range="-0.25 1.15" damping="0.35" armature="0.005"/>
                       <geom type="mesh" mesh="right_link6" material="aloha_arm_dark" group="2" contype="0" conaffinity="0"/>
@@ -133,7 +133,7 @@
     <velocity name="wheel1" joint="wheel1" kv="1.2" forcerange="-5 5"/>
     <velocity name="wheel2" joint="wheel2" kv="1.2" forcerange="-5 5"/>
     <velocity name="wheel3" joint="wheel3" kv="1.2" forcerange="-5 5"/>
-    <position name="vertical_move" joint="vertical_move" kp="180" kv="24" forcerange="-60 60"/>
+    <position name="vertical_move" joint="vertical_move" kp="850" kv="110" forcerange="-60 60"/>
     <position name="left_joint1" joint="left_joint1" kp="28" kv="2.5" forcerange="-12 12"/>
     <position name="left_joint2" joint="left_joint2" kp="28" kv="2.5" forcerange="-12 12"/>
     <position name="left_joint3" joint="left_joint3" kp="28" kv="2.5" forcerange="-12 12"/>

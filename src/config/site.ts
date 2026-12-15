@@ -931,3 +931,11 @@ export const FAQS: FaqItem[] = [
     },
   },
 ];
+
+export function buildContactLinks(summary: string, organization: string) {
+  const subject = "ROBO-HIRE Robot Rental Inquiry" + (organization ? " - " + organization : "");
+  return {
+    whatsappHref: `https://wa.me/${SITE_CONFIG.whatsappNumber}?text=${encodeURIComponent(summary)}`,
+    mailtoHref: `mailto:${SITE_CONFIG.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(summary)}`,
+  };
+}

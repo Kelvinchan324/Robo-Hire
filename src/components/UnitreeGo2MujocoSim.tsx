@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toCreasedNormals } from "three/examples/jsm/utils/BufferGeometryUtils.js";
+import { venueScenery, venues, type Venue } from "./RobotScenery";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Locale } from "@/config/site";
@@ -336,6 +338,7 @@ const GO2_KD = [3.0, 3.6, 4.2, 3.0, 3.6, 4.2, 3.0, 3.6, 4.2, 3.0, 3.6, 4.2];
 const GO2_TAU = [23.7, 23.7, 45.43, 23.7, 23.7, 45.43, 23.7, 23.7, 45.43, 23.7, 23.7, 45.43];
 const DIAG_PHASE = [0, 0.5, 0.5, 0];
 
+const ALOHA_READY = [0, 1.9, -1.45, -0.45, 0, 0.18];
 const OPEN_DUCK_STAND_Q = [
   0, 0, -0.2, 0.42, -0.22,
   0.08, -0.08, 0, 0,
@@ -606,14 +609,15 @@ interface SimRobotInstance {
   data: AnyMujoco;
   slotGroup: THREE.Group;
   mujocoRoot: THREE.Group;
-  visualEntries: Array<{ geomId: number; mesh: THREE.Mesh }>;
-  collisionEntries: Array<{ geomId: number; mesh: THREE.Mesh }>;
+  visualEntries: Array<{ geomId: number; mesh: THREE.Object3D }>;
+  collisionEntries: Array<{ geomId: number; mesh: THREE.Object3D }>;
   ringMesh: THREE.Mesh;
   ringMat: THREE.MeshBasicMaterial;
   badge: { sprite: THREE.Sprite; tex: THREE.CanvasTexture; mat: THREE.SpriteMaterial };
   state: {
     clock: number;
     phase: number;
+    heading: number;
     walkBlend: number;
     actionTime: number;
     alohaYaw: number;
@@ -641,13 +645,15 @@ export function UnitreeGo2MujocoSim({
   onRobotChangeRef.current = onRobotChange;
 
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
-  const [loadMsg, setLoadMsg] = useState("Loading 4-robot Web MuJoCo lineup...");
+  const [loadMsg, setLoadMsg] = useState("Loading 6-robot Web MuJoCo lineup...");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [action, setAction] = useState<SimActionId>("drive");
   const [humanScale, setHumanScale] = useState<HumanScaleMode>("adult");
   const [cameraMode, setCameraMode] = useState<CameraViewMode>("lineup");
   const [isPlaying, setIsPlaying] = useState(true);
   const [showCollisions, setShowCollisions] = useState(false);
+  const [visible, setVisible] = useState(() => LINEUP_META.map(m => m.id));
+  const [venue, setVenue] = useState<Venue>("studio");
   const [telemetry, setTelemetry] = useState({ distance: 0, speed: 0 });
 
   const simCtrlRef = useRef({
@@ -660,11 +666,13 @@ export function UnitreeGo2MujocoSim({
     theme,
     cmdFwd: 0,
     cmdYaw: 0,
+    visible, venue,
     resetRequested: false,
     pushRequested: false,
   });
 
   useEffect(() => {
+    setVisible(ids => ids.includes(robot) ? ids : [...ids,robot]);
     simCtrlRef.current.activeRobot = robot;
     setAction("drive");
     simCtrlRef.current.action = "drive";
@@ -695,6 +703,11 @@ export function UnitreeGo2MujocoSim({
   useEffect(() => {
     simCtrlRef.current.theme = theme;
   }, [theme]);
+
+  useEffect(() => {
+    simCtrlRef.current.visible = visible;
+    simCtrlRef.current.venue = venue;
+  }, [visible,venue]);
 
   const setDrive = useCallback((fwd: number, yaw: number) => {
     simCtrlRef.current.cmdFwd = fwd;
@@ -886,6 +899,9 @@ export function UnitreeGo2MujocoSim({
           m.opacity = 0.34;
         });
         scene.add(gridHelper);
+        const scenery = venueScenery();
+        scene.add(scenery.root);
+        let appliedVenue: Venue | null = null;
 
         // 1:1 Unitree G1 Reference Humanoid standing at tallest end (left: x = -1.62m)
         const human = createHumanoidScaleContainer();
@@ -926,8 +942,8 @@ export function UnitreeGo2MujocoSim({
           mujocoRoot.rotation.x = -Math.PI / 2;
           slotGroup.add(mujocoRoot);
 
-          const visualEntries: Array<{ geomId: number; mesh: THREE.Mesh }> = [];
-          const collisionEntries: Array<{ geomId: number; mesh: THREE.Mesh }> = [];
+          const visualEntries: Array<{ geomId: number; mesh: THREE.Object3D }> = [];
+          const collisionEntries: Array<{ geomId: number; mesh: THREE.Object3D }> = [];
 
           const meshVert = model.mesh_vert as Float32Array;
           const meshFace = model.mesh_face as Int32Array;
@@ -943,6 +959,7 @@ export function UnitreeGo2MujocoSim({
           const geomRgba = model.geom_rgba as Float32Array;
           const matRgba = model.mat_rgba as Float32Array;
 
+          const isDuck = meta.id === "microduck" || meta.id === "openduck";
           const meshGeoCache = new Map<number, THREE.BufferGeometry>();
           const getMeshGeometry = (meshId: number) => {
             const cached = meshGeoCache.get(meshId);
@@ -958,6 +975,15 @@ export function UnitreeGo2MujocoSim({
             const geo = new THREE.BufferGeometry();
             geo.setAttribute("position", new THREE.BufferAttribute(verts, 3));
             geo.setIndex(new THREE.BufferAttribute(indices, 1));
+            if (isDuck) {
+              // Work in millimetres for Three's position hash, then restore exact CAD coordinates.
+              const original = geo.toNonIndexed();
+              geo.scale(1000, 1000, 1000);
+              const smooth = toCreasedNormals(geo, THREE.MathUtils.degToRad(42));
+              original.setAttribute("normal", smooth.getAttribute("normal"));
+              meshGeoCache.set(meshId, original);
+              return original;
+            }
             geo.computeVertexNormals();
             meshGeoCache.set(meshId, geo);
             return geo;
@@ -1019,6 +1045,7 @@ export function UnitreeGo2MujocoSim({
                 lum < 0.08 ? 0.11 : gr,
                 lum < 0.08 ? 0.14 : b
               );
+              if (isDuck) color.setRGB(r, gr, b, THREE.SRGBColorSpace);
               const isPrinted =
                 meta.id === "microduck" || meta.id === "openduck" || meta.id === "pupper" || meta.id === "so101";
               material = new THREE.MeshStandardMaterial({
@@ -1081,6 +1108,7 @@ export function UnitreeGo2MujocoSim({
           const state = {
             clock: 0,
             phase: 0,
+            heading: 0,
             walkBlend: 0,
             actionTime: 0,
             alohaYaw: 0,
@@ -1092,6 +1120,7 @@ export function UnitreeGo2MujocoSim({
           const reset = () => {
             state.clock = 0;
             state.phase = 0;
+            state.heading = 0;
             state.walkBlend = 0;
             state.actionTime = 0;
             if (meta.id === "go2") {
@@ -1105,6 +1134,7 @@ export function UnitreeGo2MujocoSim({
               for (let i = 0; i < 12; i++) data.ctrl[i] = 0;
             } else if (meta.id === "openduck") {
               mujoco.mj_resetDataKeyframe(model, data, 0);
+              data.qpos[2] = 0.195;
               for (let i = 0; i < 14; i++) {
                 data.qpos[7 + i] = OPEN_DUCK_STAND_Q[i];
                 data.ctrl[i] = OPEN_DUCK_STAND_Q[i];
@@ -1138,7 +1168,7 @@ export function UnitreeGo2MujocoSim({
               data.ctrl[6] = 0.0;
               data.qpos[6] = 0.0;
               // Set arm ready bend slightly forward
-              const armInit = [0, -0.35, 0.55, 0.25, 0, 0.2];
+              const armInit = ALOHA_READY;
               for (let k = 0; k < 6; k++) {
                 data.qpos[7 + k] = armInit[k];
                 data.ctrl[7 + k] = armInit[k];
@@ -1237,6 +1267,7 @@ export function UnitreeGo2MujocoSim({
         const pointerNdc = new THREE.Vector2();
         const dom = renderer.domElement;
 
+        let lastPick: {id:SimRobotId;time:number;x:number;y:number}|null=null;
         const onPointerDown = (e: PointerEvent) => {
           orbit.dragging = true;
           orbit.movedDist = 0;
@@ -1260,15 +1291,32 @@ export function UnitreeGo2MujocoSim({
             dom.releasePointerCapture(e.pointerId);
           }
           // Clean click (not drag) -> raycast to select clicked robot directly in 3D!
-          if (orbit.movedDist < 6) {
+          if(e.type==="pointercancel" || orbit.movedDist>=6 || !e.isPrimary || e.button!==0){
+            lastPick=null;
+            return;
+          }
+          // Use the first hit because the focus animation moves the mesh between taps.
+          const previous=lastPick;
+          lastPick=null;
+          if(previous && e.timeStamp-previous.time<410 &&
+            Math.hypot(e.clientX-previous.x,e.clientY-previous.y)<(e.pointerType==="touch"?26:10)
+            && simCtrlRef.current.visible.includes(previous.id)){
+            onRobotChangeRef.current(previous.id);
+            setVisible([previous.id]);
+            setHumanScale("off");
+            setCameraMode("focus");
+            return;
+          }
+          {
             const rect = dom.getBoundingClientRect();
             pointerNdc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
             pointerNdc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
             raycaster.setFromCamera(pointerNdc, camera);
-            const hits = raycaster.intersectObjects(clickableMeshes, false);
+            const hits = raycaster.intersectObjects(clickableMeshes.filter(mesh => simCtrlRef.current.visible.includes(mesh.userData.robotId)), false);
             if (hits.length > 0) {
               const hitId = hits[0].object.userData.robotId as SimRobotId | undefined;
               if (hitId) {
+                lastPick={id:hitId,time:e.timeStamp,x:e.clientX,y:e.clientY};
                 onRobotChangeRef.current(hitId);
                 setCameraMode("focus");
               }
@@ -1382,6 +1430,7 @@ export function UnitreeGo2MujocoSim({
               const p = (state.clock * freq + DIAG_PHASE[leg]) % 1.0;
               const xBias = isFront ? 0.0 : -0.015;
               const yawLat = (isFront ? 1 : -1) * cmdYaw * 0.055;
+              const stanceZ = -GO2_NOMINAL_H - 0.012 + (isFront ? -pitchZ : pitchZ) + (isLeft ? rollZ : -rollZ);
               let fx = xBias;
               let fz = -GO2_NOMINAL_H;
               let fy = 0;
@@ -1389,12 +1438,12 @@ export function UnitreeGo2MujocoSim({
                 const u = p / swingFrac;
                 const s = u - Math.sin(2 * Math.PI * u) / (2 * Math.PI);
                 fx = xBias - strideHalf + 2 * strideHalf * s;
-                fz = -GO2_NOMINAL_H + 0.055 * Math.sin(Math.PI * u);
+                fz = -GO2_NOMINAL_H + 0.05 * Math.sin(Math.PI * u) ** 2;
                 fy = -yawLat + 2 * yawLat * s + yRaibert * s;
               } else {
                 const u = (p - swingFrac) / duty;
                 fx = xBias + strideHalf - 2 * strideHalf * u;
-                fz = -GO2_NOMINAL_H - 0.012 + (isFront ? -pitchZ : pitchZ) + (isLeft ? rollZ : -rollZ);
+                fz = stanceZ;
                 fy = yawLat - 2 * yawLat * u + yRaibert * (1 - u);
               }
               const [qT, qC] = solveGo2LegIK(fx, fz);
@@ -1490,21 +1539,21 @@ export function UnitreeGo2MujocoSim({
             (targetBlend - state.walkBlend) * Math.min(1, dtStep * (isDriving ? 5.0 : 12.0));
 
           if (state.walkBlend > 0.01) {
-            state.phase = (state.phase + dtStep * 2.2) % 1.0;
+            state.phase = (state.phase + dtStep * 1.55) % 1.0;
             const p = state.phase;
             const th = 2 * Math.PI * p;
             const wb = state.walkBlend;
 
-            const sway = -0.12 * Math.sin(th) * wb;
+            const sway = -0.045 * Math.sin(th) * wb;
             lRoll += sway;
             rRoll += sway;
 
             const swingL = Math.max(0, Math.sin(th));
             const swingR = Math.max(0, -Math.sin(th));
-            lLift += 0.28 * swingL * wb;
-            rLift += 0.28 * swingR * wb;
-            lStride += 0.22 * Math.cos(th) * Math.sign(cmdFwd || 1) * wb;
-            rStride -= 0.22 * Math.cos(th) * Math.sign(cmdFwd || 1) * wb;
+            lLift += 0.16 * swingL * wb;
+            rLift += 0.16 * swingR * wb;
+            lStride += -0.16 * Math.cos(th) * cmdFwd * wb;
+            rStride -= -0.16 * Math.cos(th) * cmdFwd * wb;
 
             qDes[0] += cmdYaw * 0.14 * Math.sin(th) * wb;
             qDes[9] += cmdYaw * 0.14 * Math.sin(th) * wb;
@@ -1515,10 +1564,13 @@ export function UnitreeGo2MujocoSim({
               2 * (data.qpos[3] * data.qpos[6] + data.qpos[4] * data.qpos[5]),
               1 - 2 * (data.qpos[5] * data.qpos[5] + data.qpos[6] * data.qpos[6])
             );
-            const vDes = cmdFwd * 0.28 * wb;
-            data.qvel[0] += (Math.cos(yawNow) * vDes - data.qvel[0]) * Math.min(1, dtStep * 7.5);
-            data.qvel[1] += (Math.sin(yawNow) * vDes - data.qvel[1]) * Math.min(1, dtStep * 7.5);
-            data.qvel[5] += (cmdYaw * 1.15 * wb - data.qvel[5]) * Math.min(1, dtStep * 8.0);
+            const vDes = cmdFwd * 0.13 * wb;
+            data.qvel[0] += (Math.cos(yawNow) * vDes - data.qvel[0]) * Math.min(1, dtStep * 24);
+            data.qvel[1] += (Math.sin(yawNow) * vDes - data.qvel[1]) * Math.min(1, dtStep * 24);
+            const turnRate = cmdYaw * 0.9 * wb;
+            state.heading += turnRate * dtStep;
+            const headingError = Math.sin(state.heading - yawNow);
+            data.qvel[5] += (turnRate + 12 * headingError - data.qvel[5]) * dtStep * 72;
           } else if (act === "crouch") {
             const c = 0.5 + 0.5 * Math.sin(t * 2.0);
             lLift += 0.36 * c;
@@ -1554,12 +1606,12 @@ export function UnitreeGo2MujocoSim({
           qDes[1] += lRoll;
           qDes[2] -= lLift * 0.85 - lStride;
           qDes[3] += lLift * 1.65;
-          qDes[4] -= lLift * 0.8 + lStride * 0.45;
+          qDes[4] -= lLift * 0.8 + lStride;
 
           qDes[10] += rRoll;
           qDes[11] += rLift * 0.85 - rStride;
           qDes[12] -= rLift * 1.65;
-          qDes[13] += rLift * 0.8 + rStride * 0.45;
+          qDes[13] += rLift * 0.8 + rStride;
 
           const [ex, ey] = uprightBodyError(
             data.qpos[3],
@@ -1567,15 +1619,8 @@ export function UnitreeGo2MujocoSim({
             data.qpos[5],
             data.qpos[6]
           );
-          data.qvel[3] += (ex * 65 - wx * 8.5) * dtStep;
-          data.qvel[4] += (ey * 65 - wy * 8.5) * dtStep;
-          if (act !== "hop") {
-            const targetZ = act === "crouch" ? 0.185 : 0.218;
-            if (data.qpos[2] < targetZ - 0.015) {
-              data.qvel[2] += ((targetZ - data.qpos[2]) * 60 - data.qvel[2] * 7.5) * dtStep;
-            }
-          }
-
+          data.qvel[3] += (ex * 360 - wx * 32) * dtStep;
+          data.qvel[4] += (ey * 360 - wy * 32) * dtStep;
           for (let i = 0; i < 14; i++) {
             data.ctrl[i] = qDes[i];
           }
@@ -1827,7 +1872,7 @@ export function UnitreeGo2MujocoSim({
                 const s = u - Math.sin(2 * Math.PI * u) / (2 * Math.PI);
                 stride = -strideAmp + 2 * strideAmp * s;
                 lat = -yawAmp + 2 * yawAmp * s;
-                lift = 0.42 * Math.sin(Math.PI * u);
+                lift = 0.38 * Math.sin(Math.PI * u) ** 2;
               } else {
                 const u = (p - swingFrac) / duty;
                 stride = strideAmp - 2 * strideAmp * u;
@@ -1900,51 +1945,32 @@ export function UnitreeGo2MujocoSim({
           data.ctrl[4] = -wSpin;
           data.ctrl[5] = speedYaw * 4;
 
-          let liftZ = 0.0;
-          const lArm = [0, -0.35, 0.55, 0.25, 0, 0.2];
-          const rArm = [0, -0.35, 0.55, 0.25, 0, 0.2];
-
-          if (act === "pick") {
-            // Coordinated dual-arm pick & place cycle!
-            const p = Math.sin(t * 2.0);
-            const g = 0.5 + 0.5 * Math.sin(t * 2.0 - 0.8);
-            liftZ = 0.06 * Math.sin(t * 1.0);
-            lArm[0] = 0.35 * p;
-            lArm[1] = -0.55 + 0.35 * Math.cos(t * 2.0);
-            lArm[2] = 0.85 - 0.3 * Math.cos(t * 2.0);
-            lArm[3] = 0.35 * p;
-            lArm[5] = 0.1 + 0.75 * g;
-
-            rArm[0] = -0.35 * p;
-            rArm[1] = -0.55 - 0.35 * Math.cos(t * 2.0);
-            rArm[2] = 0.85 + 0.3 * Math.cos(t * 2.0);
-            rArm[3] = -0.35 * p;
-            rArm[5] = 0.1 + 0.75 * (1 - g);
-          } else if (act === "wave") {
-            liftZ = 0.1;
-            lArm[0] = 0.55 + 0.35 * Math.sin(t * 4.5);
-            lArm[1] = -0.95;
-            lArm[2] = 0.35 + 0.25 * Math.cos(t * 4.5);
-            lArm[4] = 0.6 * Math.sin(t * 4.5);
-            lArm[5] = 0.6;
-
-            rArm[0] = -0.55 - 0.35 * Math.sin(t * 4.5);
-            rArm[1] = -0.95;
-            rArm[2] = 0.35 + 0.25 * Math.cos(t * 4.5);
-            rArm[4] = -0.6 * Math.sin(t * 4.5);
-            rArm[5] = 0.6;
-          } else if (act === "lift") {
-            liftZ = 0.08 + 0.16 * Math.sin(t * 1.4);
-            lArm[1] = -0.55;
-            lArm[2] = 0.65;
-            rArm[1] = -0.55;
-            rArm[2] = 0.65;
-          }
-
-          data.ctrl[6] = liftZ;
-          for (let k = 0; k < 6; k++) {
-            data.ctrl[7 + k] = lArm[k];
-            data.ctrl[13 + k] = rArm[k];
+          // Both arms use the same pitch axes. Only pan and wrist roll mirror.
+          const cycle = (t % 5) / 5;
+          const ramp = (start: number, end: number) => {
+            const u = clamp((cycle - start) / (end - start), 0, 1);
+            return u * u * (3 - 2 * u);
+          };
+          const picking = act === "pick";
+          const waving = act === "wave";
+          const reach = picking ? ramp(0, .25) - ramp(.72, 1) : 0;
+          const grip = picking ? ramp(.25, .34) - ramp(.62, .72) : 0;
+          const raise = picking ? ramp(.34, .46) - ramp(.5, .62) : 0;
+          const lift = waving ? .06 : act === "lift" ? .1 + .095 * Math.sin(t * 1.4) : .075 * raise;
+          const shoulder = ALOHA_READY[1] + .43 * reach - .3 * Number(waving);
+          const elbow = ALOHA_READY[2] - .45 * reach + .14 * Number(waving);
+          const wrist = -shoulder - elbow + .45 * reach - 1.12 * Number(waving);
+          // Filter position targets at the physics rate on action changes.
+          data.ctrl[6] += clamp(lift - data.ctrl[6], -.00032, .00032);
+          for (const side of [1, -1]) {
+            const offset = side === 1 ? 7 : 13;
+            const targets = [
+              side * (waving ? -.23 : .16 * reach), shoulder, elbow, wrist,
+              waving ? side * .52 * Math.sin(t * 4) : 0, .18 + .46 * grip
+            ];
+            for (let k = 0; k < targets.length; k++) {
+              data.ctrl[offset + k] += clamp(targets[k] - data.ctrl[offset + k], -.004, .004);
+            }
           }
         };
 
@@ -2005,7 +2031,7 @@ export function UnitreeGo2MujocoSim({
         const syncInstanceMeshes = (inst: SimRobotInstance, showCol: boolean) => {
           const geomXpos = inst.data.geom_xpos as Float64Array;
           const geomXmat = inst.data.geom_xmat as Float64Array;
-          const updateEntry = (entry: { geomId: number; mesh: THREE.Mesh }, visible: boolean) => {
+          const updateEntry = (entry: { geomId: number; mesh: THREE.Object3D }, visible: boolean) => {
             entry.mesh.visible = visible;
             if (!visible) return;
             const g = entry.geomId;
@@ -2070,8 +2096,20 @@ export function UnitreeGo2MujocoSim({
             showCollisions: showCol,
           } = simCtrlRef.current;
 
-          if (curTheme !== appliedTheme) {
+          const { venue, visible } = simCtrlRef.current;
+          if (curTheme !== appliedTheme || appliedVenue !== venue) {
+            appliedVenue = venue;
             applyTheme(curTheme);
+            gridHelper.visible = venue === "studio";
+            scenery.root.children.forEach(group => { group.visible = group.name === venue; });
+            if (venue !== "studio") {
+              const [sky,ground] = scenery.palettes[venue];
+              scene.background = new THREE.Color(sky);
+              scene.fog = new THREE.Fog(sky,5,20);
+              floorMat.color.setHex(ground);
+              hemiLight.color.setHex(0xffffff);
+              hemiLight.groundColor.setHex(ground);
+            }
             appliedTheme = curTheme;
             appliedScale = curScale;
             appliedActiveRobot = curRobot;
@@ -2090,7 +2128,7 @@ export function UnitreeGo2MujocoSim({
             }
           }
 
-          if (curCamMode !== appliedCamMode) {
+          if (curCamMode !== appliedCamMode || simCtrlRef.current.resetRequested) {
             appliedCamMode = curCamMode;
             if (curCamMode === "lineup") {
               orbit.targetDistance = 5.35;
@@ -2139,6 +2177,7 @@ export function UnitreeGo2MujocoSim({
             let steps = 0;
             while (simAccum >= stepDt && steps < 14) {
               for (const inst of instances.values()) {
+                if (!visible.includes(inst.meta.id)) continue;
                 const isAct = inst.meta.id === curRobot;
                 const rAct: SimActionId = isAct ? curAction : "drive";
                 const rFwd = isAct ? cmdFwd : 0;
@@ -2158,7 +2197,7 @@ export function UnitreeGo2MujocoSim({
 
             // Auto-recover if any non-rolling robot somehow tips over
             for (const inst of instances.values()) {
-              if (inst.meta.id === "aloha" || inst.meta.id === "so101") continue;
+              if (!visible.includes(inst.meta.id) || inst.meta.id === "aloha" || inst.meta.id === "so101") continue;
               if (inst.meta.id === "microduck" && curRobot === "microduck" && curAction === "roll") {
                 continue;
               }
@@ -2172,12 +2211,16 @@ export function UnitreeGo2MujocoSim({
           // Sync meshes & highlight active robot's floor ring (show 3D tags only in Lineup to prevent Focus HUD overlap)
           const pulse = 0.5 + 0.5 * Math.sin(now * 0.005);
           for (const inst of instances.values()) {
+            const shown = visible.includes(inst.meta.id);
+            inst.slotGroup.visible = inst.ringMesh.visible = shown;
+            inst.badge.sprite.visible = shown && curCamMode === "lineup";
+            if (!shown) continue;
             syncInstanceMeshes(inst, showCol);
             const isAct = inst.meta.id === curRobot;
             inst.ringMat.opacity = isAct ? 0.55 + 0.3 * pulse : 0.16;
             const s = isAct ? 1.0 + 0.08 * pulse : 1.0;
             inst.ringMesh.scale.set(s, s, 1);
-            inst.badge.sprite.visible = curCamMode === "lineup";
+
           }
 
           // Smooth camera target interpolation between Full Lineup and Focused Robot
@@ -2235,6 +2278,7 @@ export function UnitreeGo2MujocoSim({
       spriteCleanup?.();
       scene.traverse((obj) => {
         if (obj instanceof THREE.Mesh || obj instanceof THREE.Line) {
+          if (obj instanceof THREE.InstancedMesh) obj.dispose();
           obj.geometry.dispose();
           if (Array.isArray(obj.material)) obj.material.forEach((m) => m.dispose());
           else obj.material.dispose();
@@ -2250,13 +2294,31 @@ export function UnitreeGo2MujocoSim({
 
   const activeMeta = LINEUP_META.find((m) => m.id === robot) || LINEUP_META[1];
 
+  function showRobots(ids: SimRobotId[]) {
+    if (!ids.length) return;
+    if (!ids.includes(robot)) onRobotChangeRef.current(ids[0]);
+    setVisible(ids);
+    setCameraMode(ids.length === 1 ? "focus" : "lineup");
+    if (ids.length === 1) setHumanScale("off");
+  }
+  function resetLineup() {
+    const all = LINEUP_META.map(m => m.id);
+    setVisible(all);
+    setCameraMode("lineup");
+    setAction("drive");
+    Object.assign(simCtrlRef.current, {
+      visible: all, cameraMode: "lineup", action: "drive",
+      cmdFwd: 0, cmdYaw: 0, pushRequested: false, resetRequested: true
+    });
+  }
   return (
+    <>
     <div className="mujoco-stage-box">
       <div
         ref={hostRef}
         className="mujoco-canvas-host"
         role="application"
-        aria-label="Live 1:1 Web MuJoCo 4-robot lineup simulator ordered tallest to shortest"
+        aria-label="Live 1:1 Web MuJoCo 6-robot lineup simulator ordered tallest to shortest"
       />
 
       {status === "loading" && (
@@ -2285,7 +2347,15 @@ export function UnitreeGo2MujocoSim({
                 key={m.id}
                 type="button"
                 className={`sim-chip-btn ${robot === m.id ? "active" : ""}`}
-                onClick={() => {
+                aria-pressed={visible.includes(m.id)}
+                data-hidden={!visible.includes(m.id)}
+                onDoubleClick={()=>showRobots([m.id])}
+                onClick={(e) => {
+                  if(e.shiftKey){
+                    showRobots(visible.includes(m.id)?visible.filter(id=>id!==m.id):[...visible,m.id]);
+                    return;
+                  }
+                  if(!visible.includes(m.id)){showRobots([m.id]);return}
                   onRobotChange(m.id);
                   setCameraMode("focus");
                 }}
@@ -2309,7 +2379,8 @@ export function UnitreeGo2MujocoSim({
             <button
               type="button"
               className={`sim-chip-btn ${cameraMode === "lineup" ? "active" : ""}`}
-              onClick={() => setCameraMode("lineup")}
+              onClick={resetLineup}
+              title={tLocale(locale,"Reset all robots to their starting positions","將所有機械人重置到起點")}
             >
               {tLocale(locale, "Lineup", "全列")}
             </button>
@@ -2320,6 +2391,7 @@ export function UnitreeGo2MujocoSim({
             >
               {tLocale(locale, "Focus", "特寫")}
             </button>
+            <button type="button" className="sim-chip-btn" aria-pressed={visible.length===1} onClick={()=>showRobots([robot])}>{tLocale(locale,"Solo","單機")}</button>
           </div>
 
           <div
@@ -2371,18 +2443,7 @@ export function UnitreeGo2MujocoSim({
               aria-label={isPlaying ? "Pause simulation" : "Resume simulation"}
               title={isPlaying ? "Pause" : "Resume"}
             >
-              {isPlaying ? "⏸" : "▶"}
-            </button>
-            <button
-              type="button"
-              className="sim-chip-btn"
-              onClick={() => {
-                simCtrlRef.current.resetRequested = true;
-              }}
-              aria-label={tLocale(locale, "Reset lineup", "重置全列")}
-              title={tLocale(locale, "Reset", "重置")}
-            >
-              ↻
+              {isPlaying ? tLocale(locale,"Pause","暫停") : tLocale(locale,"Play","播放")}
             </button>
           </div>
         </div>
@@ -2456,22 +2517,41 @@ export function UnitreeGo2MujocoSim({
             </button>
           </div>
 
-          <button
-            type="button"
-            className="hero-action-pill secondary-pill"
-            onClick={() => onBookRobot(robot)}
-          >
-            <span>
-              {activeMeta.isDeveloping
-                ? tLocale(locale, `Waitlist ${activeMeta.shortName}`, `查詢 ${activeMeta.shortName}`)
-                : tLocale(locale, `Rent ${activeMeta.shortName}`, `預約 ${activeMeta.shortName}`)}
-            </span>
-            <span className="pill-arrow-circle" aria-hidden="true">
-              ↗
-            </span>
-          </button>
+          <div className="sim-rental-stack">
+            <div className="sim-hud-pill sim-venue">
+              <label>
+                {tLocale(locale,"Venue","場地")}
+                <select value={venue} onChange={e=>setVenue(e.target.value as Venue)}>
+                  {venues.map(([id,en,zh])=><option key={id} value={id}>{tLocale(locale,en,zh)}</option>)}
+                </select>
+              </label>
+            </div>
+            <button
+              type="button"
+              className="hero-action-pill secondary-pill"
+              onClick={() => onBookRobot(robot)}
+            >
+              <span>
+                {activeMeta.isDeveloping
+                  ? tLocale(locale, `Waitlist ${activeMeta.shortName}`, `查詢 ${activeMeta.shortName}`)
+                  : tLocale(locale, `Rent ${activeMeta.shortName}`, `預約 ${activeMeta.shortName}`)}
+              </span>
+              <span className="pill-arrow-circle" aria-hidden="true">
+                ↗
+              </span>
+            </button>
+          </div>
+
         </div>
       </div>
     </div>
+    <aside className="sim-guide">
+      <strong>{tLocale(locale,"Quick guide","操作指南")}</strong>
+      <span>{tLocale(locale,"Click to focus · Double-click or double-tap for solo","點選聚焦 · 連按兩下只看單機")}</span>
+      <span>{tLocale(locale,"Shift + click names to mix robots · Lineup resets all robots to the start","Shift + 點選名稱自由組合 · 選擇排列重置所有機械人至起點")}</span>
+      <span>{tLocale(locale,"Drag to orbit · Scroll to zoom","拖曳旋轉 · 滾輪縮放")}</span>
+      <span>{tLocale(locale,"WASD or arrows to control","WASD 或方向鍵操控")}</span>
+    </aside>
+    </>
   );
 }

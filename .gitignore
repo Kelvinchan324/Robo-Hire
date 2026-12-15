@@ -5,7 +5,11 @@
 
 # Next.js build & static export
 /.next/
+/.next-dev/
+/.next-local/
 /out/
+/.netlify/
+*.zip
 
 # Environment & logs
 .env*
