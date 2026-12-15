@@ -84,6 +84,7 @@ export function RoboHireApp() {
   const headerMenusRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<PageTab>("showcase");
   const [inBookSection, setInBookSection] = useState(false);
+  const [showBackToTop, setShowBackToTop] = useState(false);
   const [simRobot, setSimRobot] = useState<SimRobotId>("go2");
   const [loading, setLoading] = useState(true);
   const [introPlayed, setIntroPlayed] = useState(false);
@@ -247,8 +248,31 @@ export function RoboHireApp() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  useEffect(() => {
+    const onScroll = () => setShowBackToTop(window.scrollY > 360);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   const openShowcaseSection = (sectionId: string) => {
+    setOpenHeaderMenu(null);
     setActiveTab("showcase");
+    if (sectionId === "top") {
+      setInBookSection(false);
+      if (window.location.hash) {
+        try {
+          window.history.replaceState(null, "", window.location.pathname + window.location.search);
+        } catch {
+          // ignore
+        }
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      return;
+    }
     requestAnimationFrame(() => {
       document.getElementById(sectionId)?.scrollIntoView({ behavior: "smooth" });
     });
@@ -1990,6 +2014,31 @@ export function RoboHireApp() {
         onClose={() => setActiveSpecRobot(null)}
         onToggleSelect={(id) => toggleRobotInEstimator(id)}
       />
+
+      {showBackToTop && (
+        <button
+          type="button"
+          className="back-to-top-btn"
+          onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+          aria-label={tLocale(locale, "Back to top", "返回頂部")}
+          title={tLocale(locale, "Back to top", "返回頂部")}
+        >
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2.2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 19V5" />
+            <path d="m5 12 7-7 7 7" />
+          </svg>
+        </button>
+      )}
 
       <LocalAiAssistant
         locale={locale}

@@ -3007,6 +3007,36 @@ dialog.spec-dialog::backdrop {
   border-color: var(--blue);
 }
 
+.back-to-top-btn {
+  position: fixed;
+  right: 22px;
+  bottom: 76px;
+  z-index: 68;
+  width: 42px;
+  height: 42px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--bg-surface);
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(15, 23, 42, 0.14);
+  transition: transform 0.18s ease, background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+:root[data-theme="dark"] .back-to-top-btn {
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+}
+
+.back-to-top-btn:hover {
+  transform: translateY(-2px);
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #ffffff;
+}
+
 .ai-live-dot {
   width: 7px;
   height: 7px;
@@ -4163,6 +4193,13 @@ dialog.spec-dialog::backdrop {
   .ai-dock {
     right: 12px;
     bottom: 12px;
+  }
+
+  .back-to-top-btn {
+    right: 12px;
+    bottom: 60px;
+    width: 38px;
+    height: 38px;
   }
 
   .ai-launcher {
