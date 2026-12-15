@@ -223,8 +223,7 @@ export const ROBOTS: RobotItem[] = [
       en: "Inspired by modern open-source bipedal robotics, Microduck Replica bridges adorable character personality with genuine servo-actuated walking mechanics. Its compact footprint and gentle speed make it the ideal first robotics encounter for young learners and family celebrations.",
       zh: "融合開源雙足步行機械人技術與生動造型，Microduck Replica 兼具真實多關節伺服驅動與親切外型。體積小巧、速度溫和，讓幼稚園及小學同學近距離探索雙足平衡與感應器原理。",
     },
-    image: "/images/microduck-replica.jpg",
-    isScenePhoto: true,
+    image: "/images/microduck-replica.png",
     imageAlt: {
       en: "Two real Microduck Replica bipedal mini robots (red/yellow and white/orange) sitting side by side",
       zh: "兩部紅黃及白橙配色 Microduck Replica 雙足迷你機械鴨實物合照",
@@ -466,8 +465,7 @@ export const ROBOTS: RobotItem[] = [
       en: "Currently under active hardware build and MuJoCo Playground reinforcement-learning training at AIRB. Standing ~42 cm tall with 14 Feetech STS3215 serial-bus servos (5-DOF per leg + 4-DOF expressive neck/head), glowing LED eyes, BNO055 IMU, and Raspberry Pi Zero 2 W onboard ONNX policy inference.",
       zh: "現正由 AIRB 團隊組裝及以 MuJoCo Playground 訓練強化學習步態。機身高約 42 厘米，採用 14 個 Feetech STS3215 總線舵機（每腿 5 自由度 + 4 自由度頸部與頭部）、發光雙眼、BNO055 IMU 及 Raspberry Pi Zero 2 W 實時推論。",
     },
-    image: "/images/open-duck-mini.jpg",
-    isScenePhoto: true,
+    image: "/images/open-duck-mini.png",
     imageAlt: {
       en: "Open Duck Mini v2 open-source bipedal robot with glowing eyes and articulated head",
       zh: "Open Duck Mini v2 開源雙足機械鴨實物照片",
