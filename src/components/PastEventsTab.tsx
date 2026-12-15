@@ -2,6 +2,7 @@
 
 import { PointerEvent, useEffect, useMemo, useRef, useState } from "react";
 import { EventCategory, Locale, PAST_EVENTS, ROBOTS } from "@/config/site";
+import { pickText, tLocale } from "@/utils/zhConvert";
 
 interface PastEventsTabProps {
   locale: Locale;
@@ -189,7 +190,7 @@ export function PastEventsTab({
             <div className="events-heading-stack">
               <span className="events-kicker mono">
                 <span className="events-kicker-dot" aria-hidden="true" />
-                {locale === "en" ? "LIVE IN HONG KONG" : "香港現場實錄"}
+                {tLocale(locale, "LIVE IN HONG KONG", "香港現場實錄")}
               </span>
               <h2 className="events-eye-title">
                 {locale === "en" ? (
@@ -198,14 +199,15 @@ export function PastEventsTab({
                   </>
                 ) : (
                   <>
-                    機械人<span className="events-eye-accent">實戰現場</span>
+                    {tLocale(locale, "", "機械人")}
+                    <span className="events-eye-accent">{tLocale(locale, "", "實戰現場")}</span>
                   </>
                 )}
               </h2>
             </div>
             {onOpenEvents && (
               <button type="button" className="btn btn-outline btn-sm" onClick={onOpenEvents}>
-                {locale === "en" ? "All Events ↗" : "全部活動詳情 ↗"}
+                {tLocale(locale, "All Events ↗", "全部活動詳情 ↗")}
               </button>
             )}
           </div>
@@ -214,7 +216,7 @@ export function PastEventsTab({
             <div
               className="events-filter-bar"
               role="tablist"
-              aria-label={locale === "en" ? "Filter by event type" : "按活動類型篩選"}
+              aria-label={tLocale(locale, "Filter by event type", "按活動類型篩選")}
             >
               {FILTERS.map((f) => {
                 const count = PAST_EVENTS.filter(
@@ -231,7 +233,7 @@ export function PastEventsTab({
                     className={`events-filter-btn ${filter === f.id ? "active" : ""}`}
                     onClick={() => setFilter(f.id)}
                   >
-                    <span>{f[locale]}</span>
+                    <span>{pickText(f, locale)}</span>
                     <span className="events-count mono tabular">{count}</span>
                   </button>
                 );
@@ -241,7 +243,7 @@ export function PastEventsTab({
             <div
               className="events-filter-bar events-robot-filter-bar"
               role="tablist"
-              aria-label={locale === "en" ? "Filter by robot" : "按機械人篩選"}
+              aria-label={tLocale(locale, "Filter by robot", "按機械人篩選")}
             >
               <button
                 type="button"
@@ -250,7 +252,7 @@ export function PastEventsTab({
                 className={`events-filter-btn ${robotFilter === "all" ? "active" : ""}`}
                 onClick={() => setRobotFilter("all")}
               >
-                <span>{locale === "en" ? "All Robots" : "全部機械人"}</span>
+                <span>{tLocale(locale, "All Robots", "全部機械人")}</span>
               </button>
               {availableRobotFilters.map((r) => {
                 const count = PAST_EVENTS.filter(
@@ -266,7 +268,7 @@ export function PastEventsTab({
                     className={`events-filter-btn ${robotFilter === r.id ? "active" : ""}`}
                     onClick={() => setRobotFilter(r.id)}
                   >
-                    <span>{SHORT_ROBOT_LABELS[r.id]?.[locale] ?? r.name}</span>
+                    <span>{(SHORT_ROBOT_LABELS[r.id] ? pickText(SHORT_ROBOT_LABELS[r.id], locale) : undefined) ?? r.name}</span>
                     <span className="events-count mono tabular">{count}</span>
                   </button>
                 );
@@ -279,9 +281,7 @@ export function PastEventsTab({
           <div className="container">
             <div className="fl-surface events-empty">
               <p className="mono">
-                {locale === "en"
-                  ? "No events match this combination yet."
-                  : "暫未有符合此篩選組合的活動記錄。"}
+                {tLocale(locale, "No events match this combination yet.", "暫未有符合此篩選組合的活動記錄。")}
               </p>
               <button
                 type="button"
@@ -291,7 +291,7 @@ export function PastEventsTab({
                   setRobotFilter("all");
                 }}
               >
-                {locale === "en" ? "Reset Filters" : "重設篩選"}
+                {tLocale(locale, "Reset Filters", "重設篩選")}
               </button>
             </div>
           </div>
@@ -299,7 +299,7 @@ export function PastEventsTab({
         <div
           ref={viewportRef}
           className={`events-marquee-viewport ${dragging ? "dragging" : ""} ${!shouldLoopHome ? "events-marquee-static" : ""}`}
-          aria-label={locale === "en" ? "Past events photo gallery — drag to explore" : "過往活動相片廊 — 可拖曳瀏覽"}
+          aria-label={tLocale(locale, "Past events photo gallery — drag to explore", "過往活動相片廊 — 可拖曳瀏覽")}
           onPointerDown={onMarqueePointerDown}
           onPointerMove={onMarqueePointerMove}
           onPointerUp={onMarqueePointerEnd}
@@ -343,7 +343,7 @@ export function PastEventsTab({
                         muted
                         playsInline
                         preload="metadata"
-                        aria-label={isDup ? undefined : ev.imageAlt[locale]}
+                        aria-label={isDup ? undefined : pickText(ev.imageAlt, locale)}
                       />
                     ) : ev.gallery && ev.gallery.length > 0 ? (
                       <div className="event-photo-grid">
@@ -351,7 +351,7 @@ export function PastEventsTab({
                           <img
                             key={pIdx}
                             src={photo.src}
-                            alt={isDup ? "" : photo.alt[locale]}
+                            alt={isDup ? "" : pickText(photo.alt, locale)}
                             style={
                               photo.objectPosition
                                 ? { objectPosition: photo.objectPosition }
@@ -364,7 +364,7 @@ export function PastEventsTab({
                     ) : (
                       <img
                         src={ev.image}
-                        alt={isDup ? "" : ev.imageAlt[locale]}
+                        alt={isDup ? "" : pickText(ev.imageAlt, locale)}
                         style={
                           ev.imageObjectPosition
                             ? { objectPosition: ev.imageObjectPosition }
@@ -374,11 +374,11 @@ export function PastEventsTab({
                       />
                     )}
                     <span className="event-cat-pill mono">
-                      {CATEGORY_LABELS[ev.category][locale]}
+                      {pickText(CATEGORY_LABELS[ev.category], locale)}
                     </span>
                     <span className="event-date-pill mono">{ev.date}</span>
                     <div className="event-photo-caption">
-                      <strong>{ev.title[locale]}</strong>
+                      <strong>{pickText(ev.title, locale)}</strong>
                     </div>
                   </div>
                 </button>
@@ -398,7 +398,7 @@ export function PastEventsTab({
           <div className="events-heading-stack">
             <span className="events-kicker mono">
               <span className="events-kicker-dot" aria-hidden="true" />
-              {locale === "en" ? "HONG KONG FIELD ARCHIVE · NEWEST → OLDEST" : "香港實戰檔案 · 由新至舊"}
+              {tLocale(locale, "HONG KONG FIELD ARCHIVE · NEWEST → OLDEST", "香港實戰檔案 · 由新至舊")}
             </span>
             <h1 className="events-eye-title events-eye-title-lg">
               {locale === "en" ? (
@@ -407,7 +407,8 @@ export function PastEventsTab({
                 </>
               ) : (
                 <>
-                  機械人<span className="events-eye-accent">實戰現場</span>
+                  {tLocale(locale, "", "機械人")}
+                  <span className="events-eye-accent">{tLocale(locale, "", "實戰現場")}</span>
                 </>
               )}
             </h1>
@@ -417,7 +418,7 @@ export function PastEventsTab({
             <div
               className="events-filter-bar"
               role="tablist"
-              aria-label={locale === "en" ? "Filter by event type" : "按活動類型篩選"}
+              aria-label={tLocale(locale, "Filter by event type", "按活動類型篩選")}
             >
               {FILTERS.map((f) => {
                 const count = PAST_EVENTS.filter(
@@ -434,7 +435,7 @@ export function PastEventsTab({
                     className={`events-filter-btn ${filter === f.id ? "active" : ""}`}
                     onClick={() => setFilter(f.id)}
                   >
-                    <span>{f[locale]}</span>
+                    <span>{pickText(f, locale)}</span>
                     <span className="events-count mono tabular">{count}</span>
                   </button>
                 );
@@ -444,7 +445,7 @@ export function PastEventsTab({
             <div
               className="events-filter-bar events-robot-filter-bar"
               role="tablist"
-              aria-label={locale === "en" ? "Filter by robot" : "按機械人篩選"}
+              aria-label={tLocale(locale, "Filter by robot", "按機械人篩選")}
             >
               <button
                 type="button"
@@ -453,7 +454,7 @@ export function PastEventsTab({
                 className={`events-filter-btn ${robotFilter === "all" ? "active" : ""}`}
                 onClick={() => setRobotFilter("all")}
               >
-                <span>{locale === "en" ? "All Robots" : "全部機械人"}</span>
+                <span>{tLocale(locale, "All Robots", "全部機械人")}</span>
               </button>
               {availableRobotFilters.map((r) => {
                 const count = PAST_EVENTS.filter(
@@ -469,7 +470,7 @@ export function PastEventsTab({
                     className={`events-filter-btn ${robotFilter === r.id ? "active" : ""}`}
                     onClick={() => setRobotFilter(r.id)}
                   >
-                    <span>{SHORT_ROBOT_LABELS[r.id]?.[locale] ?? r.name}</span>
+                    <span>{(SHORT_ROBOT_LABELS[r.id] ? pickText(SHORT_ROBOT_LABELS[r.id], locale) : undefined) ?? r.name}</span>
                     <span className="events-count mono tabular">{count}</span>
                   </button>
                 );
@@ -481,9 +482,7 @@ export function PastEventsTab({
         {sortedEvents.length === 0 ? (
           <div className="fl-surface events-empty">
             <p className="mono">
-              {locale === "en"
-                ? "No events match this combination yet."
-                : "暫未有符合此篩選組合的活動記錄。"}
+              {tLocale(locale, "No events match this combination yet.", "暫未有符合此篩選組合的活動記錄。")}
             </p>
             <button
               type="button"
@@ -493,13 +492,13 @@ export function PastEventsTab({
                 setRobotFilter("all");
               }}
             >
-              {locale === "en" ? "Reset Filters" : "重設篩選"}
+              {tLocale(locale, "Reset Filters", "重設篩選")}
             </button>
           </div>
         ) : (
           <ol
             className="events-timeline"
-            aria-label={locale === "en" ? "Past events timeline" : "過往活動時間軸"}
+            aria-label={tLocale(locale, "Past events timeline", "過往活動時間軸")}
           >
             {sortedEvents.map((ev, idx) => (
               <li key={ev.id} className="timeline-item">
@@ -526,7 +525,7 @@ export function PastEventsTab({
                         playsInline
                         controls
                         preload="metadata"
-                        aria-label={ev.imageAlt[locale]}
+                        aria-label={pickText(ev.imageAlt, locale)}
                       />
                     ) : ev.gallery && ev.gallery.length > 0 ? (
                       <div className="event-photo-grid">
@@ -534,7 +533,7 @@ export function PastEventsTab({
                           <img
                             key={pIdx}
                             src={photo.src}
-                            alt={photo.alt[locale]}
+                            alt={pickText(photo.alt, locale)}
                             style={
                               photo.objectPosition
                                 ? { objectPosition: photo.objectPosition }
@@ -547,7 +546,7 @@ export function PastEventsTab({
                     ) : (
                       <img
                         src={ev.image}
-                        alt={ev.imageAlt[locale]}
+                        alt={pickText(ev.imageAlt, locale)}
                         style={
                           ev.imageObjectPosition
                             ? { objectPosition: ev.imageObjectPosition }
@@ -557,24 +556,24 @@ export function PastEventsTab({
                       />
                     )}
                     <span className="event-cat-pill mono">
-                      {CATEGORY_LABELS[ev.category][locale]}
+                      {pickText(CATEGORY_LABELS[ev.category], locale)}
                     </span>
                     {ev.photosPending && (
                       <span className="event-date-pill mono">
-                        {locale === "en" ? "Photos soon" : "相片待補"}
+                        {tLocale(locale, "Photos soon", "相片待補")}
                       </span>
                     )}
                   </div>
 
                   <div className="event-body timeline-body">
                     <div className="event-meta-line mono">
-                      <span>{ev.district[locale]}</span>
+                      <span>{pickText(ev.district, locale)}</span>
                       <span>·</span>
-                      <span>{ev.audience[locale]}</span>
+                      <span>{pickText(ev.audience, locale)}</span>
                     </div>
 
-                    <h3 className="event-title">{ev.title[locale]}</h3>
-                    <p className="event-summary">{ev.summary[locale]}</p>
+                    <h3 className="event-title">{pickText(ev.title, locale)}</h3>
+                    <p className="event-summary">{pickText(ev.summary, locale)}</p>
 
                     <div className="event-footer">
                       <div className="event-robot-chips">
@@ -589,7 +588,7 @@ export function PastEventsTab({
                         className="btn btn-outline btn-sm"
                         onClick={() => onBookSimilar(ev.robotsUsed)}
                       >
-                        {locale === "en" ? "Similar ↗" : "租借同款 ↗"}
+                        {tLocale(locale, "Similar ↗", "租借同款 ↗")}
                       </button>
                     </div>
                   </div>

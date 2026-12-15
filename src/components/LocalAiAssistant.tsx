@@ -11,6 +11,7 @@ import {
 } from "@/config/site";
 import { SimRobotId } from "@/components/UnitreeGo2MujocoSim";
 import { RoboHireMark } from "@/components/RoboHireMark";
+import { tLocale, toSimplified } from "@/utils/zhConvert";
 
 interface AssistantAction {
   label: string;
@@ -45,7 +46,7 @@ interface LocalAiAssistantProps {
 
 function answerLocally(rawQuery: string, locale: Locale): { text: string; actions?: AssistantAction[] } {
   const q = rawQuery.toLowerCase().trim();
-  const isZh = locale === "zh" || /[\u4e00-\u9fff]/.test(q);
+  const isZh = locale !== "en" || /[\u4e00-\u9fff]/.test(q);
 
   const hasGo2 = /go2|unitree|機械狗|四足狗|dog/.test(q);
   const hasDuck = /duck|microduck|鴨|雙足/.test(q);
@@ -348,10 +349,11 @@ export function LocalAiAssistant({
             {
               id: "welcome",
               role: "assistant",
-              text:
-                locale === "zh"
-                  ? "你好！請問想了解機械人尺寸、學校 STEAM／派對配搭、度身報價，還是 Pupper V3？"
-                  : "Hi! Ask me about robot sizes, school STEAM or party setups, custom quotes, or Pupper V3.",
+              text: tLocale(
+                locale,
+                "Hi! Ask me about robot sizes, school STEAM or party setups, custom quotes, or Pupper V3.",
+                "你好！請問想了解機械人尺寸、學校 STEAM／派對配搭、度身報價，還是 Pupper V3？"
+              ),
             },
           ]
         : prev
@@ -367,7 +369,14 @@ export function LocalAiAssistant({
   const sendQuestion = (q: string) => {
     const trimmed = q.trim();
     if (!trimmed) return;
-    const reply = answerLocally(trimmed, locale);
+    const rawReply = answerLocally(trimmed, locale);
+    const reply =
+      locale === "zh-cn"
+        ? {
+            text: toSimplified(rawReply.text),
+            actions: rawReply.actions?.map((a) => ({ ...a, label: toSimplified(a.label) })),
+          }
+        : rawReply;
     const nowId = String(Date.now());
     setMessages((prev) => [
       ...prev,
@@ -383,9 +392,11 @@ export function LocalAiAssistant({
   };
 
   const quickPrompts =
-    locale === "zh"
-      ? ["幼稚園推薦", "比較 4 款高度", "度身報價", "Pupper V3"]
-      : ["Kindergarten?", "Compare 4 sizes", "Custom quote", "Pupper V3"];
+    locale === "zh-cn"
+      ? ["幼儿园推荐", "比较 4 款高度", "定制报价", "Pupper V3"]
+      : locale === "zh"
+        ? ["幼稚園推薦", "比較 4 款高度", "度身報價", "Pupper V3"]
+        : ["Kindergarten?", "Compare 4 sizes", "Custom quote", "Pupper V3"];
 
   return (
     <div className="ai-dock">
@@ -393,19 +404,19 @@ export function LocalAiAssistant({
         <section
           className="ai-panel"
           role="dialog"
-          aria-label={locale === "en" ? "Robo-Hire Local AI Assistant" : "Robo-Hire 本地 AI 助手"}
+          aria-label={tLocale(locale, "Robo-Hire Local AI Assistant", "Robo-Hire 本地 AI 助手")}
         >
           <header className="ai-panel-head">
             <div className="ai-head-title">
               <RoboHireMark size={22} />
-              <strong>{locale === "en" ? "ROBO-HIRE AI" : "ROBO-HIRE AI"}</strong>
-              <span className="ai-local-tag mono">{locale === "en" ? "Local" : "本地"}</span>
+              <strong>ROBO-HIRE AI</strong>
+              <span className="ai-local-tag mono">{tLocale(locale, "Local", "本地")}</span>
             </div>
             <button
               type="button"
               className="ai-close-btn"
               onClick={() => setOpen(false)}
-              aria-label={locale === "en" ? "Close assistant" : "關閉助手"}
+              aria-label={tLocale(locale, "Close assistant", "關閉助手")}
             >
               ×
             </button>
@@ -465,8 +476,8 @@ export function LocalAiAssistant({
               type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={locale === "en" ? "Ask anything..." : "輸入問題..."}
-              aria-label={locale === "en" ? "Ask a question" : "輸入查詢問題"}
+              placeholder={tLocale(locale, "Ask anything...", "輸入問題...")}
+              aria-label={tLocale(locale, "Ask a question", "輸入查詢問題")}
             />
             <button type="submit" className="ai-send-btn" aria-label="Send">
               ↗
@@ -482,7 +493,7 @@ export function LocalAiAssistant({
         aria-expanded={open}
       >
         <RoboHireMark size={22} />
-        <span>{locale === "en" ? "Ask AI" : "AI 查詢"}</span>
+        <span>{tLocale(locale, "Ask AI", "AI 查詢")}</span>
       </button>
     </div>
   );

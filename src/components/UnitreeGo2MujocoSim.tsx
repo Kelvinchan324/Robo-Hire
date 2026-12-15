@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 import { Locale } from "@/config/site";
+import { pickText, tLocale } from "@/utils/zhConvert";
 
 export type SimRobotId = "aloha" | "go2" | "so101" | "microduck" | "pupper";
 type SimActionId =
@@ -2090,7 +2091,7 @@ export function UnitreeGo2MujocoSim({
           <div
             className="sim-hud-pill"
             role="group"
-            aria-label={locale === "en" ? "Select robot to control" : "選擇要控制的機械人"}
+            aria-label={tLocale(locale, "Select robot to control", "選擇要控制的機械人")}
           >
             {LINEUP_META.map((m) => (
               <button
@@ -2117,27 +2118,27 @@ export function UnitreeGo2MujocoSim({
         </div>
 
         <div className="sim-hud-right">
-          <div className="sim-hud-pill" role="group" aria-label={locale === "en" ? "Camera view" : "鏡頭視角"}>
+          <div className="sim-hud-pill" role="group" aria-label={tLocale(locale, "Camera view", "鏡頭視角")}>
             <button
               type="button"
               className={`sim-chip-btn ${cameraMode === "lineup" ? "active" : ""}`}
               onClick={() => setCameraMode("lineup")}
             >
-              {locale === "en" ? "Lineup" : "全列"}
+              {tLocale(locale, "Lineup", "全列")}
             </button>
             <button
               type="button"
               className={`sim-chip-btn ${cameraMode === "focus" ? "active" : ""}`}
               onClick={() => setCameraMode("focus")}
             >
-              {locale === "en" ? "Focus" : "特寫"}
+              {tLocale(locale, "Focus", "特寫")}
             </button>
           </div>
 
           <div
             className="sim-hud-pill"
             role="group"
-            aria-label={locale === "en" ? "Human scale" : "人物比例"}
+            aria-label={tLocale(locale, "Human scale", "人物比例")}
           >
             {(
               [
@@ -2152,7 +2153,7 @@ export function UnitreeGo2MujocoSim({
                 className={`sim-chip-btn ${humanScale === s.id ? "active" : ""}`}
                 onClick={() => setHumanScale(s.id)}
               >
-                {s[locale]}
+                {pickText(s, locale)}
               </button>
             ))}
           </div>
@@ -2164,17 +2165,17 @@ export function UnitreeGo2MujocoSim({
               onClick={() => {
                 simCtrlRef.current.pushRequested = true;
               }}
-              title={locale === "en" ? "Push impulse" : "推力測試"}
+              title={tLocale(locale, "Push impulse", "推力測試")}
             >
-              {locale === "en" ? "Push" : "推力"}
+              {tLocale(locale, "Push", "推力")}
             </button>
             <button
               type="button"
               className={`sim-chip-btn ${showCollisions ? "active" : ""}`}
               onClick={() => setShowCollisions((v) => !v)}
-              title={locale === "en" ? "Toggle collision mesh" : "碰撞體"}
+              title={tLocale(locale, "Toggle collision mesh", "碰撞體")}
             >
-              {locale === "en" ? "Mesh" : "碰撞"}
+              {tLocale(locale, "Mesh", "碰撞")}
             </button>
             <button
               type="button"
@@ -2191,8 +2192,8 @@ export function UnitreeGo2MujocoSim({
               onClick={() => {
                 simCtrlRef.current.resetRequested = true;
               }}
-              aria-label={locale === "en" ? "Reset lineup" : "重置全列"}
-              title={locale === "en" ? "Reset" : "重置"}
+              aria-label={tLocale(locale, "Reset lineup", "重置全列")}
+              title={tLocale(locale, "Reset", "重置")}
             >
               ↻
             </button>
@@ -2205,7 +2206,7 @@ export function UnitreeGo2MujocoSim({
         <div
           className="glass-pill"
           role="group"
-          aria-label={locale === "en" ? `${activeMeta.shortName} actions` : `${activeMeta.shortName} 動作`}
+          aria-label={tLocale(locale, `${activeMeta.shortName} actions`, `${activeMeta.shortName} 動作`)}
         >
           {activeMeta.actions.map((m) => (
             <button
@@ -2215,13 +2216,13 @@ export function UnitreeGo2MujocoSim({
               onClick={() => setAction(m.id)}
             >
               {action === m.id && <span className="pill-blue-dot" aria-hidden="true" />}
-              {m[locale]}
+              {pickText(m, locale)}
             </button>
           ))}
         </div>
 
         <div className="sim-bottom-right">
-          <div className="sim-mini-dpad" aria-label={locale === "en" ? "Steer active robot" : "方向控制"}>
+          <div className="sim-mini-dpad" aria-label={tLocale(locale, "Steer active robot", "方向控制")}>
             <button
               type="button"
               className="sim-dpad-btn"
@@ -2275,12 +2276,8 @@ export function UnitreeGo2MujocoSim({
           >
             <span>
               {activeMeta.isDeveloping
-                ? locale === "en"
-                  ? `Waitlist ${activeMeta.shortName}`
-                  : `查詢 ${activeMeta.shortName}`
-                : locale === "en"
-                  ? `Rent ${activeMeta.shortName}`
-                  : `預約 ${activeMeta.shortName}`}
+                ? tLocale(locale, `Waitlist ${activeMeta.shortName}`, `查詢 ${activeMeta.shortName}`)
+                : tLocale(locale, `Rent ${activeMeta.shortName}`, `預約 ${activeMeta.shortName}`)}
             </span>
             <span className="pill-arrow-circle" aria-hidden="true">
               ↗

@@ -7,6 +7,7 @@ import { PastEventsTab } from "@/components/PastEventsTab";
 import { RoboHireMark, RoboHireWordmark } from "@/components/RoboHireMark";
 import { RobotSpecDialog } from "@/components/RobotSpecDialog";
 import { SimRobotId, UnitreeGo2MujocoSim } from "@/components/UnitreeGo2MujocoSim";
+import { pickText, tLocale, toSimplified } from "@/utils/zhConvert";
 import {
   ADDONS,
   DURATION_TIERS,
@@ -155,7 +156,8 @@ export function RoboHireApp() {
   }, [themePref]);
 
   useEffect(() => {
-    document.documentElement.lang = locale === "zh" ? "zh-HK" : "en";
+    document.documentElement.lang =
+      locale === "zh" ? "zh-HK" : locale === "zh-cn" ? "zh-CN" : "en";
   }, [locale]);
 
   useEffect(() => {
@@ -419,13 +421,11 @@ export function RoboHireApp() {
     const robotSummary =
       selection.robotLines.length > 0
         ? selection.robotLines.map((l) => `- ${l.robot.name} × ${l.qty}`).join("\n")
-        : locale === "en"
-          ? "- Open to recommendation"
-          : "- 待推薦";
+        : tLocale(locale, "- Open to recommendation", "- 待推薦");
 
     const addonSummary =
       selection.addonLines.length > 0
-        ? selection.addonLines.map((a) => `- ${a.name[locale]}`).join("\n")
+        ? selection.addonLines.map((a) => `- ${pickText(a.name, locale)}`).join("\n")
         : null;
 
     const startDmy = formatDateDMY(startDate);
@@ -438,8 +438,8 @@ export function RoboHireApp() {
         : startDmy || null;
 
     const metaParts = [
-      evObj ? evObj[locale] : null,
-      tierObj ? tierObj.name[locale] : null,
+      evObj ? pickText(evObj, locale) : null,
+      tierObj ? pickText(tierObj.name, locale) : null,
       dateRange,
     ].filter(Boolean);
 
@@ -451,11 +451,11 @@ export function RoboHireApp() {
         (r) => `- ${r.name} (Developing · Waitlist)`
       ),
       addonSummary,
-      contactName ? `${locale === "en" ? "Name" : "聯絡人"}: ${contactName}` : null,
-      organization ? `${locale === "en" ? "Org" : "機構"}: ${organization}` : null,
-      phone ? `${locale === "en" ? "Phone" : "電話"}: ${phone}` : null,
+      contactName ? `${tLocale(locale, "Name", "聯絡人")}: ${contactName}` : null,
+      organization ? `${tLocale(locale, "Org", "機構")}: ${organization}` : null,
+      phone ? `${tLocale(locale, "Phone", "電話")}: ${phone}` : null,
       email ? `Email: ${email}` : null,
-      notes ? `${locale === "en" ? "Notes" : "備註"}: ${notes}` : null,
+      notes ? `${tLocale(locale, "Notes", "備註")}: ${notes}` : null,
     ]
       .filter(Boolean)
       .join("\n");
@@ -501,14 +501,10 @@ export function RoboHireApp() {
       zh: "機械人",
       meta:
         selection.totalUnits > 0
-          ? `${selection.totalUnits} ${locale === "en" ? "unit(s)" : "部"}`
+          ? `${selection.totalUnits} ${tLocale(locale, "unit(s)", "部")}`
           : activeWaitlistRobots.length > 0
-            ? locale === "en"
-              ? "Waitlist"
-              : "候補"
-            : locale === "en"
-              ? "Pick"
-              : "選擇",
+            ? tLocale(locale, "Waitlist", "候補")
+            : tLocale(locale, "Pick", "選擇"),
     },
     {
       idx: 1 as BookingStep,
@@ -538,19 +534,15 @@ export function RoboHireApp() {
       zh: "支援",
       meta:
         optionalAddonCount > 0
-          ? locale === "en"
-            ? `Included +${optionalAddonCount}`
-            : `已含 +${optionalAddonCount}`
-          : locale === "en"
-            ? "Included"
-            : "已含操作",
+          ? tLocale(locale, `Included +${optionalAddonCount}`, `已含 +${optionalAddonCount}`)
+          : tLocale(locale, "Included", "已含操作"),
     },
     {
       idx: 3 as BookingStep,
       num: "04",
       en: "Send",
       zh: "聯絡",
-      meta: submittedRef ? `#${submittedRef}` : locale === "en" ? "Quote" : "報價",
+      meta: submittedRef ? `#${submittedRef}` : tLocale(locale, "Quote", "報價"),
     },
   ];
 
@@ -567,7 +559,7 @@ export function RoboHireApp() {
       <FlashlightController />
 
       <a href="#main-content" className="skip-link visually-hidden">
-        {locale === "en" ? "Skip to main content" : "跳至主要內容"}
+        {tLocale(locale, "Skip to main content", "跳至主要內容")}
       </a>
 
       <div ref={announcerRef} aria-live="polite" className="visually-hidden" />
@@ -589,7 +581,7 @@ export function RoboHireApp() {
             <span className="visually-hidden">ROBO-HIRE by AIRB — Applied Intelligent Robotics Base</span>
           </a>
 
-          <div className="page-tabs" role="tablist" aria-label={locale === "en" ? "Page views" : "頁面分頁"}>
+          <div className="page-tabs" role="tablist" aria-label={tLocale(locale, "Page views", "頁面分頁")}>
             <button
               type="button"
               role="tab"
@@ -600,7 +592,7 @@ export function RoboHireApp() {
               {activeTab === "showcase" && !inBookSection && (
                 <span className="tab-live-dot" aria-hidden="true" />
               )}
-              {locale === "en" ? "Home" : "首頁"}
+              {tLocale(locale, "Home", "首頁")}
             </button>
             <button
               type="button"
@@ -610,7 +602,7 @@ export function RoboHireApp() {
               onClick={() => openMujocoTab()}
             >
               {activeTab === "mujoco" && <span className="tab-live-dot" aria-hidden="true" />}
-              {locale === "en" ? "3D Simulator" : "3D 模擬器"}
+              {tLocale(locale, "3D Simulator", "3D 模擬器")}
             </button>
             <button
               type="button"
@@ -620,7 +612,7 @@ export function RoboHireApp() {
               onClick={openEventsTab}
             >
               {activeTab === "events" && <span className="tab-live-dot" aria-hidden="true" />}
-              {locale === "en" ? "Events" : "過往活動"}
+              {tLocale(locale, "Events", "過往活動")}
             </button>
             <a
               href="#book"
@@ -633,7 +625,7 @@ export function RoboHireApp() {
               {activeTab === "showcase" && inBookSection && (
                 <span className="tab-live-dot" aria-hidden="true" />
               )}
-              {locale === "en" ? "Rent a Robot" : "租借機械人"}
+              {tLocale(locale, "Rent a Robot", "租借機械人")}
             </a>
           </div>
 
@@ -646,19 +638,13 @@ export function RoboHireApp() {
                 onClick={() => setOpenHeaderMenu((m) => (m === "theme" ? null : "theme"))}
                 aria-haspopup="menu"
                 aria-expanded={openHeaderMenu === "theme"}
-                aria-label={locale === "en" ? "Color theme" : "外觀主題"}
+                aria-label={tLocale(locale, "Color theme", "外觀主題")}
                 title={
                   themePref === "light"
-                    ? locale === "en"
-                      ? "Light"
-                      : "淺色"
+                    ? tLocale(locale, "Light", "淺色")
                     : themePref === "dark"
-                      ? locale === "en"
-                        ? "Dark"
-                        : "深色"
-                      : locale === "en"
-                        ? "System"
-                        : "跟隨系統"
+                      ? tLocale(locale, "Dark", "深色")
+                      : tLocale(locale, "System", "跟隨系統")
                 }
               >
                 <span aria-hidden="true">
@@ -668,7 +654,7 @@ export function RoboHireApp() {
               </button>
 
               {openHeaderMenu === "theme" && (
-                <div className="header-drop-menu" role="menu" aria-label={locale === "en" ? "Select theme" : "選擇主題"}>
+                <div className="header-drop-menu" role="menu" aria-label={tLocale(locale, "Select theme", "選擇主題")}>
                   {(
                     [
                       { id: "light", icon: "☀", en: "Light", zh: "淺色" },
@@ -689,7 +675,7 @@ export function RoboHireApp() {
                     >
                       <span className="header-drop-item-left">
                         <span aria-hidden="true">{opt.icon}</span>
-                        <span>{opt[locale]}</span>
+                        <span>{pickText(opt, locale)}</span>
                       </span>
                       {themePref === opt.id && <span className="header-drop-check" aria-hidden="true">✓</span>}
                     </button>
@@ -706,19 +692,21 @@ export function RoboHireApp() {
                 onClick={() => setOpenHeaderMenu((m) => (m === "lang" ? null : "lang"))}
                 aria-haspopup="menu"
                 aria-expanded={openHeaderMenu === "lang"}
-                aria-label={locale === "en" ? "Language" : "語言"}
+                aria-label={tLocale(locale, "Language", "語言")}
               >
-                <span className="mono">{locale === "en" ? "EN" : "繁中"}</span>
+                <span className="mono">
+                  {locale === "en" ? "EN" : locale === "zh-cn" ? "简中" : "繁中"}
+                </span>
                 <span className="header-drop-caret" aria-hidden="true">▾</span>
               </button>
 
               {openHeaderMenu === "lang" && (
-                <div className="header-drop-menu" role="menu" aria-label={locale === "en" ? "Select language" : "選擇語言"}>
+                <div className="header-drop-menu" role="menu" aria-label={tLocale(locale, "Select language", "選擇語言")}>
                   <button
                     type="button"
                     role="menuitemradio"
                     aria-checked={locale === "en"}
-                    className={`header-drop-item ${locale === "en" ? "active" : ""}`}
+                    className={`header-drop-item ${tLocale(locale, "active", "")}`}
                     onClick={() => {
                       setLocale("en");
                       setOpenHeaderMenu(null);
@@ -740,6 +728,19 @@ export function RoboHireApp() {
                     <span>繁體中文</span>
                     {locale === "zh" && <span className="header-drop-check" aria-hidden="true">✓</span>}
                   </button>
+                  <button
+                    type="button"
+                    role="menuitemradio"
+                    aria-checked={locale === "zh-cn"}
+                    className={`header-drop-item ${locale === "zh-cn" ? "active" : ""}`}
+                    onClick={() => {
+                      setLocale("zh-cn");
+                      setOpenHeaderMenu(null);
+                    }}
+                  >
+                    <span>简体中文</span>
+                    {locale === "zh-cn" && <span className="header-drop-check" aria-hidden="true">✓</span>}
+                  </button>
                 </div>
               )}
             </div>
@@ -752,7 +753,7 @@ export function RoboHireApp() {
                 openShowcaseSection("book");
               }}
             >
-              {locale === "en" ? "Rent ↗" : "租借 ↗"}
+              {tLocale(locale, "Rent ↗", "租借 ↗")}
             </a>
           </div>
         </div>
@@ -828,9 +829,7 @@ export function RoboHireApp() {
                     <span className="hero-kicker-line" aria-hidden="true" />
                     <span className="events-kicker-dot" aria-hidden="true" />
                     <span>
-                      {locale === "en"
-                        ? "ROBOT RENTAL FOR HONG KONG · BY AIRB"
-                        : "香港機械人租賃 · AIRB"}
+                      {tLocale(locale, "ROBOT RENTAL FOR HONG KONG · BY AIRB", "香港機械人租賃 · AIRB")}
                     </span>
                     <span className="hero-kicker-line" aria-hidden="true" />
                   </p>
@@ -846,7 +845,7 @@ export function RoboHireApp() {
                   <button
                     type="button"
                     className="hero-nav-arrow prev"
-                    aria-label={locale === "en" ? "Previous robot" : "上一款機械人"}
+                    aria-label={tLocale(locale, "Previous robot", "上一款機械人")}
                     onClick={() => stepHeroRobot(-1)}
                   >
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -864,7 +863,7 @@ export function RoboHireApp() {
                     <img
                       key={heroRobot.id}
                       src={heroRobot.image}
-                      alt={heroRobot.imageAlt[locale]}
+                      alt={pickText(heroRobot.imageAlt, locale)}
                       className={`hero-real-photo ${heroRobot.isScenePhoto ? "is-scene-photo" : ""} ${heroSlideDir > 0 ? "slide-from-right" : "slide-from-left"}`}
                       draggable={false}
                       fetchPriority="high"
@@ -876,13 +875,13 @@ export function RoboHireApp() {
                       >
                         <img
                           src={heroRobot.detailImage}
-                          alt={heroRobot.detailImageAlt?.[locale] ?? heroRobot.imageAlt[locale]}
+                          alt={(heroRobot.detailImageAlt ? pickText(heroRobot.detailImageAlt, locale) : undefined) ?? pickText(heroRobot.imageAlt, locale)}
                           draggable={false}
                         />
                         {heroRobot.detailCaption && (
                           <figcaption className="mono">
                             <span className="events-kicker-dot" aria-hidden="true" />
-                            <span>{heroRobot.detailCaption[locale]}</span>
+                            <span>{pickText(heroRobot.detailCaption, locale)}</span>
                           </figcaption>
                         )}
                       </figure>
@@ -892,7 +891,7 @@ export function RoboHireApp() {
                   <button
                     type="button"
                     className="hero-nav-arrow next"
-                    aria-label={locale === "en" ? "Next robot" : "下一款機械人"}
+                    aria-label={tLocale(locale, "Next robot", "下一款機械人")}
                     onClick={() => stepHeroRobot(1)}
                   >
                     <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -915,7 +914,7 @@ export function RoboHireApp() {
                         {heroRobotIdx === idx && <span className="pill-blue-dot" aria-hidden="true" />}
                         {r.name}
                         {r.status === "developing" && (
-                          <span className="pill-dev-tag">{locale === "en" ? "Dev" : "開發中"}</span>
+                          <span className="pill-dev-tag">{tLocale(locale, "Dev", "開發中")}</span>
                         )}
                       </button>
                     ))}
@@ -927,7 +926,7 @@ export function RoboHireApp() {
                       className="hero-action-pill secondary-pill"
                       onClick={() => openMujocoTab(toSimRobotId(heroRobot.id))}
                     >
-                      <span>{locale === "en" ? "3D Lineup Sim" : "4 機 3D 模擬"}</span>
+                      <span>{tLocale(locale, "3D Lineup Sim", "4 機 3D 模擬")}</span>
                       <span className="pill-arrow-circle" aria-hidden="true">
                         ▶
                       </span>
@@ -952,12 +951,8 @@ export function RoboHireApp() {
                     >
                       <span>
                         {heroRobot.status === "developing"
-                          ? locale === "en"
-                            ? `Waitlist ${heroRobot.name}`
-                            : `查詢 ${heroRobot.name}`
-                          : locale === "en"
-                            ? `Rent ${heroRobot.name}`
-                            : `租借 ${heroRobot.name}`}
+                          ? tLocale(locale, `Waitlist ${heroRobot.name}`, `查詢 ${heroRobot.name}`)
+                          : tLocale(locale, `Rent ${heroRobot.name}`, `租借 ${heroRobot.name}`)}
                       </span>
                       <span className="pill-arrow-circle" aria-hidden="true">
                         ↗
@@ -1000,7 +995,7 @@ export function RoboHireApp() {
                   <div className="events-heading-stack">
                     <span className="events-kicker mono">
                       <span className="events-kicker-dot" aria-hidden="true" />
-                      {locale === "en" ? "CUSTOM HKD QUOTE" : "度身港幣報價"}
+                      {tLocale(locale, "CUSTOM HKD QUOTE", "度身港幣報價")}
                     </span>
                     <h2 className="events-eye-title">
                       {locale === "en" ? (
@@ -1009,13 +1004,14 @@ export function RoboHireApp() {
                         </>
                       ) : (
                         <>
-                          租借<span className="events-eye-accent">機械人</span>
+                          {tLocale(locale, "", "租借")}
+                          <span className="events-eye-accent">{tLocale(locale, "", "機械人")}</span>
                         </>
                       )}
                     </h2>
                   </div>
                   <span className="mono rent-step-counter">
-                    {locale === "en" ? `STEP 0${bookingStep + 1} / 04` : `步驟 0${bookingStep + 1} / 04`}
+                    {tLocale(locale, `STEP 0${bookingStep + 1} / 04`, `步驟 0${bookingStep + 1} / 04`)}
                   </span>
                 </div>
 
@@ -1023,7 +1019,7 @@ export function RoboHireApp() {
                 <div
                   className="rent-stepper"
                   role="tablist"
-                  aria-label={locale === "en" ? "Rental steps" : "租借步驟"}
+                  aria-label={tLocale(locale, "Rental steps", "租借步驟")}
                 >
                   <div
                     className="rent-stepper-progress"
@@ -1046,7 +1042,7 @@ export function RoboHireApp() {
                           {isDone ? "✓" : s.num}
                         </span>
                         <span className="rent-step-text">
-                          <span className="rent-step-label">{s[locale]}</span>
+                          <span className="rent-step-label">{pickText(s, locale)}</span>
                           <span className="rent-step-meta mono">{s.meta}</span>
                         </span>
                       </button>
@@ -1061,7 +1057,7 @@ export function RoboHireApp() {
                     {/* Step 01: Robots */}
                     {bookingStep === 0 && (
                       <div className="wizard-pane">
-                        <h3 className="wizard-q">{locale === "en" ? "Robots" : "機械人"}</h3>
+                        <h3 className="wizard-q">{tLocale(locale, "Robots", "機械人")}</h3>
                         <div className="picker-list">
                           {ROBOTS.map((r) => {
                             const isDeveloping = r.status === "developing";
@@ -1078,7 +1074,7 @@ export function RoboHireApp() {
                                   </div>
                                   <div>
                                     <strong style={{ display: "block", fontSize: "0.95rem" }}>
-                                      {locale === "en" ? r.name : r.zhName}
+                                      {locale === "en" ? r.name : (locale === "zh-cn" ? toSimplified(r.zhName) : r.zhName)}
                                     </strong>
                                     <span
                                       className="mono"
@@ -1086,12 +1082,8 @@ export function RoboHireApp() {
                                     >
                                       {ROBOT_HEIGHT_BADGE[r.id]} ·{" "}
                                       {isDeveloping
-                                        ? locale === "en"
-                                          ? "Developing"
-                                          : "開發中"
-                                        : locale === "en"
-                                          ? "Ready"
-                                          : "供應中"}
+                                        ? tLocale(locale, "Developing", "開發中")
+                                        : tLocale(locale, "Ready", "供應中")}
                                     </span>
                                   </div>
                                 </div>
@@ -1145,7 +1137,7 @@ export function RoboHireApp() {
                     {/* Step 02: Date */}
                     {bookingStep === 1 && (
                       <div className="wizard-pane">
-                        <h3 className="wizard-q">{locale === "en" ? "Schedule" : "日期"}</h3>
+                        <h3 className="wizard-q">{tLocale(locale, "Schedule", "日期")}</h3>
 
                         <div className="tier-row" role="radiogroup" aria-label="Duration">
                           {DURATION_TIERS.map((tier) => (
@@ -1159,16 +1151,10 @@ export function RoboHireApp() {
                             >
                               <strong style={{ display: "block", fontSize: "0.9rem" }}>
                                 {tier.id === "half-day"
-                                  ? locale === "en"
-                                    ? "Half-Day"
-                                    : "半日"
+                                  ? tLocale(locale, "Half-Day", "半日")
                                   : tier.id === "full-day"
-                                    ? locale === "en"
-                                      ? "Full-Day"
-                                      : "全日"
-                                    : locale === "en"
-                                      ? "Multi-Day"
-                                      : "多日"}
+                                    ? tLocale(locale, "Full-Day", "全日")
+                                    : tLocale(locale, "Multi-Day", "多日")}
                               </strong>
                               <span
                                 className="mono"
@@ -1194,7 +1180,7 @@ export function RoboHireApp() {
                               className={`event-type-pill ${eventType === opt.id ? "active" : ""}`}
                               onClick={() => setEventType((prev) => (prev === opt.id ? "" : opt.id))}
                             >
-                              {opt[locale]}
+                              {pickText(opt, locale)}
                             </button>
                           ))}
                         </div>
@@ -1202,7 +1188,7 @@ export function RoboHireApp() {
                         <div className="form-grid">
                           <div className="field">
                             <label htmlFor="event-start-date">
-                              {locale === "en" ? "Start (DD/MM/YY)" : "開始日期 (DD/MM/YY)"}
+                              {tLocale(locale, "Start (DD/MM/YY)", "開始日期 (DD/MM/YY)")}
                             </label>
                             <div
                               className={`date-picker-shell ${startDate ? "has-value" : ""}`}
@@ -1262,7 +1248,7 @@ export function RoboHireApp() {
                           </div>
                           <div className="field">
                             <label htmlFor="event-end-date">
-                              {locale === "en" ? "End (DD/MM/YY)" : "結束日期 (DD/MM/YY)"}
+                              {tLocale(locale, "End (DD/MM/YY)", "結束日期 (DD/MM/YY)")}
                             </label>
                             <div
                               className={`date-picker-shell ${(durationTier === "multi-day" ? endDate : startDate) ? "has-value" : ""} ${durationTier !== "multi-day" ? "disabled" : ""}`}
@@ -1325,7 +1311,7 @@ export function RoboHireApp() {
                     {/* Step 03: Support */}
                     {bookingStep === 2 && (
                       <div className="wizard-pane">
-                        <h3 className="wizard-q">{locale === "en" ? "Support" : "支援"}</h3>
+                        <h3 className="wizard-q">{tLocale(locale, "Support", "支援")}</h3>
                         <div className="picker-list">
                           {ADDONS.map((addon) => {
                             const isRequired = Boolean(addon.required);
@@ -1337,24 +1323,20 @@ export function RoboHireApp() {
                               >
                                 <div>
                                   <strong style={{ display: "block", fontSize: "0.94rem" }}>
-                                    {addon.name[locale]}
+                                    {pickText(addon.name, locale)}
                                   </strong>
                                   <span
                                     className="mono"
                                     style={{ fontSize: "0.74rem", color: "var(--ink-secondary)" }}
                                   >
                                     {isRequired
-                                      ? locale === "en"
-                                        ? "Included · Required"
-                                        : "預設包含 · 必須"
-                                      : locale === "en"
-                                        ? "Optional"
-                                        : "選配"}
+                                      ? tLocale(locale, "Included · Required", "預設包含 · 必須")
+                                      : tLocale(locale, "Optional", "選配")}
                                   </span>
                                 </div>
                                 {isRequired ? (
                                   <span className="addon-included-badge mono">
-                                    {locale === "en" ? "Included" : "已包含"}
+                                    {tLocale(locale, "Included", "已包含")}
                                   </span>
                                 ) : (
                                   <button
@@ -1368,7 +1350,7 @@ export function RoboHireApp() {
                                         [addon.id]: !prev[addon.id],
                                       }))
                                     }
-                                    aria-label={addon.name[locale]}
+                                    aria-label={pickText(addon.name, locale)}
                                   >
                                     <span className="toggle-knob" />
                                   </button>
@@ -1383,10 +1365,10 @@ export function RoboHireApp() {
                     {/* Step 04: Contact */}
                     {bookingStep === 3 && (
                       <div className="wizard-pane">
-                        <h3 className="wizard-q">{locale === "en" ? "Contact" : "聯絡"}</h3>
+                        <h3 className="wizard-q">{tLocale(locale, "Contact", "聯絡")}</h3>
                         <form ref={formRef} onSubmit={handleBookingSubmit} className="form-grid" noValidate>
                           <div className="field">
-                            <label htmlFor="contact-name">{locale === "en" ? "Name *" : "姓名 *"}</label>
+                            <label htmlFor="contact-name">{tLocale(locale, "Name *", "姓名 *")}</label>
                             <input
                               id="contact-name"
                               name="name"
@@ -1396,15 +1378,15 @@ export function RoboHireApp() {
                               data-error="name-error"
                               value={contactName}
                               onChange={(e) => setContactName(e.target.value)}
-                              placeholder={locale === "en" ? "Ms. Chan" : "陳老師"}
+                              placeholder={tLocale(locale, "Ms. Chan", "陳老師")}
                             />
                             <div id="name-error" className="error-msg">
-                              {locale === "en" ? "Required." : "必填。"}
+                              {tLocale(locale, "Required.", "必填。")}
                             </div>
                           </div>
 
                           <div className="field">
-                            <label htmlFor="contact-org">{locale === "en" ? "Org" : "機構"}</label>
+                            <label htmlFor="contact-org">{tLocale(locale, "Org", "機構")}</label>
                             <input
                               id="contact-org"
                               name="organization"
@@ -1412,12 +1394,12 @@ export function RoboHireApp() {
                               autoComplete="organization"
                               value={organization}
                               onChange={(e) => setOrganization(e.target.value)}
-                              placeholder={locale === "en" ? "Optional" : "選填"}
+                              placeholder={tLocale(locale, "Optional", "選填")}
                             />
                           </div>
 
                           <div className="field">
-                            <label htmlFor="contact-email">{locale === "en" ? "Email *" : "電郵 *"}</label>
+                            <label htmlFor="contact-email">{tLocale(locale, "Email *", "電郵 *")}</label>
                             <input
                               id="contact-email"
                               name="email"
@@ -1430,12 +1412,12 @@ export function RoboHireApp() {
                               placeholder="name@school.edu.hk"
                             />
                             <div id="email-error" className="error-msg">
-                              {locale === "en" ? "Invalid email." : "電郵無效。"}
+                              {tLocale(locale, "Invalid email.", "電郵無效。")}
                             </div>
                           </div>
 
                           <div className="field">
-                            <label htmlFor="contact-phone">{locale === "en" ? "Phone *" : "電話 *"}</label>
+                            <label htmlFor="contact-phone">{tLocale(locale, "Phone *", "電話 *")}</label>
                             <input
                               id="contact-phone"
                               name="tel"
@@ -1449,24 +1431,24 @@ export function RoboHireApp() {
                               placeholder="+852 9XXX XXXX"
                             />
                             <div id="phone-error" className="error-msg">
-                              {locale === "en" ? "8+ digits." : "最少 8 位數字。"}
+                              {tLocale(locale, "8+ digits.", "最少 8 位數字。")}
                             </div>
                           </div>
 
                           <div className="field full">
-                            <label htmlFor="event-notes">{locale === "en" ? "Notes" : "備註"}</label>
+                            <label htmlFor="event-notes">{tLocale(locale, "Notes", "備註")}</label>
                             <input
                               id="event-notes"
                               type="text"
                               value={notes}
                               onChange={(e) => setNotes(e.target.value)}
-                              placeholder={locale === "en" ? "District, audience..." : "地區、人數..."}
+                              placeholder={tLocale(locale, "District, audience...", "地區、人數...")}
                             />
                           </div>
 
                           <div className="field full">
                             <button type="submit" className="btn btn-primary">
-                              {locale === "en" ? "Confirm & Create Ref" : "確認並產生編號"}
+                              {tLocale(locale, "Confirm & Create Ref", "確認並產生編號")}
                             </button>
                           </div>
                         </form>
@@ -1481,7 +1463,7 @@ export function RoboHireApp() {
                         disabled={bookingStep === 0}
                         onClick={() => setBookingStep((s) => Math.max(0, s - 1) as BookingStep)}
                       >
-                        ← {locale === "en" ? "Back" : "上一步"}
+                        ← {tLocale(locale, "Back", "上一步")}
                       </button>
 
                       <span className="mono" style={{ fontSize: "0.75rem", color: "var(--ink-muted)" }}>
@@ -1494,7 +1476,7 @@ export function RoboHireApp() {
                           className="btn btn-dark btn-sm"
                           onClick={() => setBookingStep((s) => Math.min(3, s + 1) as BookingStep)}
                         >
-                          {locale === "en" ? "Next →" : "下一步 →"}
+                          {tLocale(locale, "Next →", "下一步 →")}
                         </button>
                       ) : showSummary ? (
                         <a
@@ -1511,7 +1493,7 @@ export function RoboHireApp() {
                           className="btn btn-dark btn-sm"
                           onClick={() => formRef.current?.requestSubmit()}
                         >
-                          {locale === "en" ? "View Summary →" : "查看摘要 →"}
+                          {tLocale(locale, "View Summary →", "查看摘要 →")}
                         </button>
                       )}
                     </div>
@@ -1519,23 +1501,23 @@ export function RoboHireApp() {
 
                   {/* Clean Custom-Quote Summary — Revealed only after Step 04 info is filled */}
                   {showSummary && (
-                  <aside className="quote-card" aria-label={locale === "en" ? "Booking summary" : "預約摘要"}>
+                  <aside className="quote-card" aria-label={tLocale(locale, "Booking summary", "預約摘要")}>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
                       <span
                         className="mono"
                         style={{ fontSize: "0.74rem", color: "var(--blue)", fontWeight: 600 }}
                       >
-                        {locale === "en" ? "SUMMARY" : "摘要"}
+                        {tLocale(locale, "SUMMARY", "摘要")}
                       </span>
                       <span className="mono tabular" style={{ fontSize: "0.76rem", color: "var(--ink-muted)" }}>
-                        {selection.totalUnits} {locale === "en" ? "unit(s)" : "部"}
+                        {selection.totalUnits} {tLocale(locale, "unit(s)", "部")}
                       </span>
                     </div>
 
                     <div className="quote-lines">
                       {!hasSelection ? (
                         <span style={{ color: "var(--ink-muted)" }}>
-                          {locale === "en" ? "Select robots in 01." : "於 01 選擇機械人。"}
+                          {tLocale(locale, "Select robots in 01.", "於 01 選擇機械人。")}
                         </span>
                       ) : (
                         <>
@@ -1548,7 +1530,7 @@ export function RoboHireApp() {
                           {activeWaitlistRobots.map((r) => (
                             <div key={r.id} className="quote-line" style={{ color: "#b45309" }}>
                               <span>{r.name}</span>
-                              <span className="mono">{locale === "en" ? "Waitlist" : "早鳥"}</span>
+                              <span className="mono">{tLocale(locale, "Waitlist", "早鳥")}</span>
                             </div>
                           ))}
                         </>
@@ -1556,16 +1538,16 @@ export function RoboHireApp() {
 
                       {selection.addonLines.map((a) => (
                         <div key={a.id} className="quote-line" style={{ color: "var(--ink-secondary)" }}>
-                          <span>+ {a.name[locale]}</span>
+                          <span>+ {pickText(a.name, locale)}</span>
                           <span className="mono">✓</span>
                         </div>
                       ))}
                     </div>
 
                     <div className="quote-total-row">
-                      <span style={{ fontWeight: 500 }}>{locale === "en" ? "Quote" : "報價"}</span>
+                      <span style={{ fontWeight: 500 }}>{tLocale(locale, "Quote", "報價")}</span>
                       <span className="quote-custom-tag mono">
-                        {locale === "en" ? "Custom" : "度身報價"}
+                        {tLocale(locale, "Custom", "度身報價")}
                       </span>
                     </div>
 
@@ -1578,9 +1560,7 @@ export function RoboHireApp() {
                             ? `${s} → ${e} (${rentalDays}d)`
                             : s
                               ? `${s} · Multi-Day`
-                              : locale === "en"
-                                ? "Multi-Day · DD/MM/YY"
-                                : "多日 · DD/MM/YY";
+                              : tLocale(locale, "Multi-Day · DD/MM/YY", "多日 · DD/MM/YY");
                         }
                         const dur =
                           durationTier === "half-day"
@@ -1591,7 +1571,7 @@ export function RoboHireApp() {
                         if (s && dur) return `${s} · ${dur}`;
                         if (s) return s;
                         if (dur) return `${dur} · DD/MM/YY`;
-                        return locale === "en" ? "Date: DD/MM/YY" : "日期：DD/MM/YY";
+                        return tLocale(locale, "Date: DD/MM/YY", "日期：DD/MM/YY");
                       })()}
                     </p>
 
@@ -1608,19 +1588,15 @@ export function RoboHireApp() {
                         rel="noopener noreferrer"
                         className="btn btn-whatsapp"
                       >
-                        {locale === "en" ? "WhatsApp ↗" : "WhatsApp 發送 ↗"}
+                        {tLocale(locale, "WhatsApp ↗", "WhatsApp 發送 ↗")}
                       </a>
                       <a href={mailtoHref} className="btn btn-outline">
-                        {locale === "en" ? "Email" : "電郵查詢"}
+                        {tLocale(locale, "Email", "電郵查詢")}
                       </a>
                       <button type="button" className="btn btn-outline btn-sm" onClick={handleCopySummary}>
                         {copiedSummary
-                          ? locale === "en"
-                            ? "Copied ✓"
-                            : "已複製 ✓"
-                          : locale === "en"
-                            ? "Copy"
-                            : "複製"}
+                          ? tLocale(locale, "Copied ✓", "已複製 ✓")
+                          : tLocale(locale, "Copy", "複製")}
                       </button>
                     </div>
                   </aside>
@@ -1636,7 +1612,7 @@ export function RoboHireApp() {
                   <div className="events-heading-stack">
                     <span className="events-kicker mono">
                       <span className="events-kicker-dot" aria-hidden="true" />
-                      {locale === "en" ? "READY FOR DEPLOYMENT" : "隨時出動"}
+                      {tLocale(locale, "READY FOR DEPLOYMENT", "隨時出動")}
                     </span>
                     <h2 className="events-eye-title">
                       {locale === "en" ? (
@@ -1645,7 +1621,8 @@ export function RoboHireApp() {
                         </>
                       ) : (
                         <>
-                          機械人<span className="events-eye-accent">陣容</span>
+                          {tLocale(locale, "", "機械人")}
+                          <span className="events-eye-accent">{tLocale(locale, "", "陣容")}</span>
                         </>
                       )}
                     </h2>
@@ -1656,7 +1633,7 @@ export function RoboHireApp() {
                       className="btn btn-outline btn-sm"
                       onClick={() => openMujocoTab("go2")}
                     >
-                      {locale === "en" ? "3D Lineup ▶" : "3D 尺寸 ▶"}
+                      {tLocale(locale, "3D Lineup ▶", "3D 尺寸 ▶")}
                     </button>
                     <button
                       type="button"
@@ -1665,12 +1642,8 @@ export function RoboHireApp() {
                       onClick={() => setFleetExpanded((v) => !v)}
                     >
                       {fleetExpanded
-                        ? locale === "en"
-                          ? "Compact ↑"
-                          : "精簡 ↑"
-                        : locale === "en"
-                          ? "More ↓"
-                          : "詳情 ↓"}
+                        ? tLocale(locale, "Compact ↑", "精簡 ↑")
+                        : tLocale(locale, "More ↓", "詳情 ↓")}
                     </button>
                   </div>
                 </div>
@@ -1686,7 +1659,7 @@ export function RoboHireApp() {
                         >
                           <div className="fl-overlay" aria-hidden="true" />
                           <div className="fleet-mini-thumb">
-                            <img src={robot.image} alt={robot.imageAlt[locale]} loading="lazy" />
+                            <img src={robot.image} alt={pickText(robot.imageAlt, locale)} loading="lazy" />
                           </div>
                           <div className="fleet-mini-info">
                             <div className="fleet-mini-top">
@@ -1695,12 +1668,8 @@ export function RoboHireApp() {
                             </div>
                             <span className="mono fleet-mini-price">
                               {isDeveloping
-                                ? locale === "en"
-                                  ? "● Developing"
-                                  : "● 開發中"
-                                : locale === "en"
-                                  ? "Ready"
-                                  : "供應中"}
+                                ? tLocale(locale, "● Developing", "● 開發中")
+                                : tLocale(locale, "Ready", "供應中")}
                             </span>
                             <div className="fleet-mini-actions">
                               <button
@@ -1715,7 +1684,7 @@ export function RoboHireApp() {
                                 className="btn btn-outline btn-xs"
                                 onClick={() => setActiveSpecRobot(robot)}
                               >
-                                {locale === "en" ? "Specs" : "規格"}
+                                {tLocale(locale, "Specs", "規格")}
                               </button>
                             </div>
                           </div>
@@ -1736,35 +1705,31 @@ export function RoboHireApp() {
                         >
                           <div className="fl-overlay" aria-hidden="true" />
                           <div className="fleet-media">
-                            <img src={robot.image} alt={robot.imageAlt[locale]} loading="lazy" />
+                            <img src={robot.image} alt={pickText(robot.imageAlt, locale)} loading="lazy" />
                             <span className="fleet-index mono">
                               0{idx + 1} · {ROBOT_HEIGHT_BADGE[robot.id]}
                             </span>
                             {isDeveloping && (
                               <span className="fleet-status-badge mono">
                                 <span className="dev-pulse-dot" aria-hidden="true" />
-                                {locale === "en" ? "Developing" : "開發中"}
+                                {tLocale(locale, "Developing", "開發中")}
                               </span>
                             )}
                           </div>
 
                           <div className="fleet-body">
                             <h3 className="fleet-name">
-                              {locale === "en" ? robot.name : robot.zhName}
+                              {locale === "en" ? robot.name : (locale === "zh-cn" ? toSimplified(robot.zhName) : robot.zhName)}
                             </h3>
                             <p className="fleet-meta">
-                              {robot.idealFor.map((t) => t[locale]).join(" · ")}
+                              {robot.idealFor.map((t) => pickText(t, locale)).join(" · ")}
                             </p>
 
                             <div className="fleet-footer">
                               <span className={`fleet-price mono ${isDeveloping ? "fleet-price-dev" : ""}`}>
                                 {isDeveloping
-                                  ? locale === "en"
-                                    ? "Developing"
-                                    : "開發中"
-                                  : locale === "en"
-                                    ? "Custom Quote"
-                                    : "度身報價"}
+                                  ? tLocale(locale, "Developing", "開發中")
+                                  : tLocale(locale, "Custom Quote", "度身報價")}
                               </span>
                               <div className="fleet-btns">
                                 <button
@@ -1779,7 +1744,7 @@ export function RoboHireApp() {
                                   className="btn btn-outline btn-sm"
                                   onClick={() => setActiveSpecRobot(robot)}
                                 >
-                                  {locale === "en" ? "Specs" : "規格"}
+                                  {tLocale(locale, "Specs", "規格")}
                                 </button>
                                 {isDeveloping ? (
                                   <button
@@ -1791,7 +1756,7 @@ export function RoboHireApp() {
                                       openShowcaseSection("book");
                                     }}
                                   >
-                                    {locale === "en" ? "Waitlist ↗" : "查詢 ↗"}
+                                    {tLocale(locale, "Waitlist ↗", "查詢 ↗")}
                                   </button>
                                 ) : (
                                   <button
@@ -1803,12 +1768,8 @@ export function RoboHireApp() {
                                     }}
                                   >
                                     {isSelected
-                                      ? locale === "en"
-                                        ? `Added (${selectedQty})`
-                                        : `已選 (${selectedQty})`
-                                      : locale === "en"
-                                        ? "+ Select"
-                                        : "+ 選擇"}
+                                      ? tLocale(locale, `Added (${selectedQty})`, `已選 (${selectedQty})`)
+                                      : tLocale(locale, "+ Select", "+ 選擇")}
                                   </button>
                                 )}
                               </div>
@@ -1829,7 +1790,7 @@ export function RoboHireApp() {
                   <div className="events-heading-stack">
                     <span className="events-kicker mono">
                       <span className="events-kicker-dot" aria-hidden="true" />
-                      {locale === "en" ? "BEFORE YOU BOOK" : "預訂須知"}
+                      {tLocale(locale, "BEFORE YOU BOOK", "預訂須知")}
                     </span>
                     <h2 className="events-eye-title">
                       {locale === "en" ? (
@@ -1838,7 +1799,8 @@ export function RoboHireApp() {
                         </>
                       ) : (
                         <>
-                          常見<span className="events-eye-accent">問題</span>
+                          {tLocale(locale, "", "常見")}
+                          <span className="events-eye-accent">{tLocale(locale, "", "問題")}</span>
                         </>
                       )}
                     </h2>
@@ -1849,12 +1811,12 @@ export function RoboHireApp() {
                   {FAQS.map((faq, idx) => (
                     <details key={idx} className="faq-item">
                       <summary>
-                        <span>{faq.question[locale]}</span>
+                        <span>{pickText(faq.question, locale)}</span>
                         <span className="faq-plus" aria-hidden="true">
                           +
                         </span>
                       </summary>
-                      <p className="faq-body">{faq.answer[locale]}</p>
+                      <p className="faq-body">{pickText(faq.answer, locale)}</p>
                     </details>
                   ))}
                 </div>
@@ -1882,16 +1844,12 @@ export function RoboHireApp() {
                 <RoboHireWordmark height={18} />
               </a>
               <p className="footer-parent-line">
-                {locale === "en"
-                  ? "AIRB — Applied Intelligent Robotics Base"
-                  : "AIRB 應用智能機械人基地"}
+                {tLocale(locale, "AIRB — Applied Intelligent Robotics Base", "AIRB 應用智能機械人基地")}
               </p>
               <div className="footer-region-pill mono">
                 <span className="events-kicker-dot" aria-hidden="true" />
                 <span>
-                  {locale === "en"
-                    ? "HONG KONG · HK ISLAND · KOWLOON · NT"
-                    : "香港全區 · 港島 · 九龍 · 新界"}
+                  {tLocale(locale, "HONG KONG · HK ISLAND · KOWLOON · NT", "香港全區 · 港島 · 九龍 · 新界")}
                 </span>
               </div>
             </div>
@@ -1899,23 +1857,23 @@ export function RoboHireApp() {
             {/* Navigation Column */}
             <div className="footer-nav-col">
               <span className="footer-col-label mono">
-                {locale === "en" ? "EXPLORE" : "瀏覽"}
+                {tLocale(locale, "EXPLORE", "瀏覽")}
               </span>
-              <nav className="footer-nav-links" aria-label={locale === "en" ? "Footer navigation" : "頁尾導覽"}>
+              <nav className="footer-nav-links" aria-label={tLocale(locale, "Footer navigation", "頁尾導覽")}>
                 <button type="button" onClick={() => openShowcaseSection("top")}>
-                  <span>{locale === "en" ? "Home" : "首頁"}</span>
+                  <span>{tLocale(locale, "Home", "首頁")}</span>
                   <span aria-hidden="true">↗</span>
                 </button>
                 <button type="button" onClick={() => openMujocoTab()}>
-                  <span>{locale === "en" ? "3D Simulator" : "3D 模擬器"}</span>
+                  <span>{tLocale(locale, "3D Simulator", "3D 模擬器")}</span>
                   <span aria-hidden="true">↗</span>
                 </button>
                 <button type="button" onClick={openEventsTab}>
-                  <span>{locale === "en" ? "Robots in Action" : "機械人實戰現場"}</span>
+                  <span>{tLocale(locale, "Robots in Action", "機械人實戰現場")}</span>
                   <span aria-hidden="true">↗</span>
                 </button>
                 <button type="button" onClick={() => openShowcaseSection("book")}>
-                  <span>{locale === "en" ? "Rent a Robot" : "租借機械人"}</span>
+                  <span>{tLocale(locale, "Rent a Robot", "租借機械人")}</span>
                   <span aria-hidden="true">↗</span>
                 </button>
               </nav>
@@ -1924,7 +1882,7 @@ export function RoboHireApp() {
             {/* Direct Contact Column */}
             <div className="footer-contact-col">
               <span className="footer-col-label mono">
-                {locale === "en" ? "DIRECT CONTACT" : "即時聯絡"}
+                {tLocale(locale, "DIRECT CONTACT", "即時聯絡")}
               </span>
               <div className="footer-contact-cards">
                 <a

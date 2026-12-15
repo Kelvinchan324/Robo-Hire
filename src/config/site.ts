@@ -1,4 +1,4 @@
-export type Locale = "en" | "zh";
+export type Locale = "en" | "zh" | "zh-cn";
 
 export type DurationTierId = "half-day" | "full-day" | "multi-day";
 
