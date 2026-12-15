@@ -57,6 +57,7 @@ export function HeroRobot({src,alt,id,onReady}:{src:string;alt:string;id:SimRobo
         const fleet=go2||id==="microduck"?null:bindFleet(model,id);
         const pose=go2?bindGo2(model):fleet?.pose;
         if(!pose&&!head)throw Error("Missing head");
+        if(id==="microduck")model.scale.setScalar(0.68);
         const view=renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
         view.setPixelRatio(Math.min(devicePixelRatio,1.75));
         const canvas=view.domElement;
@@ -80,6 +81,7 @@ export function HeroRobot({src,alt,id,onReady}:{src:string;alt:string;id:SimRobo
         shadow.rotation.x=-Math.PI/2;
         shadow.position.set(0,1,7);
         if(go2){shadow.scale.set(1.65,2.8,1);shadow.rotation.z=-.78;}
+        if(id==="microduck")shadow.scale.setScalar(0.68);
         if(fleet)shadow.scale.set(fleet.halfWidth/100,fleet.depth/110,1);
         world.add(shadow);
         ground=shadow;
@@ -120,7 +122,7 @@ export function HeroRobot({src,alt,id,onReady}:{src:string;alt:string;id:SimRobo
         resize=new ResizeObserver(()=>{
           const w=host.clientWidth,h=host.clientHeight;
           if(!w||!h)return;
-          const halfH=go2?Math.max(166,260*h/w):Math.max(160,(fleet?.halfWidth ?? 105)*h/w);
+          const halfH=go2?Math.max(132,198*h/w):Math.max(160,(fleet?.halfWidth ?? 105)*h/w);
           camera.top=halfH; camera.bottom=-halfH;
           camera.right=halfH*w/h; camera.left=-camera.right;
           camera.updateProjectionMatrix();
